@@ -1,0 +1,42 @@
+/* Shared course header (/courses/:id, /courses/:id/topics/:topicId, /courses/:id/community). */
+.course-header {
+  display: grid;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+.course-header__back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  justify-self: start;
+}
+.course-header__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+.course-header__main {
+  min-width: 0;
+  flex: 1 1 320px;
+  display: grid;
+  gap: var(--space-2);
+}
+.course-header__title { font-size: var(--text-2xl); }
+.course-header__meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  max-width: 420px;
+}
+/* The track only has a % width child, so it needs to grow or it collapses to 0px. */
+.course-header__progress {
+  flex: 1 1 auto;
+  min-width: 80px;
+}
+.course-header__count {
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}

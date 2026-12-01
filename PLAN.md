@@ -41,7 +41,7 @@ tests/
 
 ### Qoidalar
 - **Progress %** = o'tilgan mavzular / jami mavzular. Mavzu quizdan ≥60% olinganda o'tilgan hisoblanadi.
-- **Heartbeat:** client har 30 soniyada yuboradi; server oxirgi heartbeatdan beri o'tgan vaqtni hisoblaydi (maks 60 s). Kunlik maqsad: 900 s.
+- **Heartbeat:** client har 30 soniyada yuboradi; server oxirgi heartbeatdan beri o'tgan vaqtni hisoblaydi: oraliq ≤ 120 s bo'lsa min(oraliq, 60) s qo'shiladi (taymer kechikishi / fon tab sekinlashuvi), > 120 s bo'lsa 0 (user yo'q edi). Yarim tunni kesib o'tgan oraliq ikki kunga bo'linadi va ikkala kun maqsadi tekshiriladi. Kunlik maqsad: 900 s.
 - **Coinlar:** kunlik maqsad = 10 + streak bonusi (min(streak, 7) × 2); mavzu quizini birinchi marta o'tish = 5.
 - **Ranklar (jami coin):** Bronza 0, Kumush 100, Oltin 300, Platina 700, Olmos 1500.
 - **Kun** Asia/Tashkent (UTC+5) bo'yicha.

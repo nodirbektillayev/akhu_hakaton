@@ -1,0 +1,294 @@
+/* ==========================================================================
+   Bilim design system — tokens
+   Every color/space/radius/shadow/motion value in the app comes from here.
+   Components must not hardcode hex values or pixel spacing.
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* ---- Neutrals / surfaces ---- */
+  --color-bg: #f6f7fb;
+  --color-surface: #ffffff;
+  --color-surface-2: #f1f2f8;      /* subtle fills, hover rows, inputs */
+  --color-surface-3: #e8eaf3;      /* pressed, skeleton */
+  --color-border: #e4e6ef;
+  --color-border-strong: #cfd3e2;
+  --color-text: #14162b;
+  --color-text-muted: #5b6078;
+  --color-text-subtle: #676c85;    /* AA (4.6:1+) on bg, surface, surface-2 */
+  --color-overlay: rgb(20 22 43 / 0.45);
+
+  /* ---- Brand ---- */
+  --color-primary: #4f46e5;
+  --color-primary-hover: #4338ca;
+  --color-primary-soft: #eef0ff;
+  --color-primary-ink: #3730a3;    /* primary-colored text on soft bg */
+  --color-on-primary: #ffffff;
+  --color-focus: #6366f1;
+  --color-accent: #8b5cf6;           /* gradient partner of primary */
+  --color-on-danger: #ffffff;
+  --color-on-brand: #ffffff;         /* text on the primary→accent gradient */
+  --color-media-bg: #0b0c14;         /* video letterbox, both themes */
+
+  /* ---- Gamification ---- */
+  --color-coin: #f59e0b;
+  --color-coin-soft: #fff6e0;
+  --color-coin-ink: #8a5300;
+  --color-streak: #f97316;
+  --color-streak-soft: #fff0e6;
+  --color-streak-ink: #b4440a;
+
+  /* ---- Status (reserved: never used as decoration) ---- */
+  --color-success: #16a34a;
+  --color-success-soft: #e8f7ee;
+  --color-success-ink: #15803d;
+  --color-warning: #d97706;
+  --color-warning-soft: #fff4e0;
+  --color-warning-ink: #92400e;
+  --color-danger: #dc2626;
+  --color-danger-soft: #fdecec;
+  --color-danger-ink: #b91c1c;
+
+  /* ---- Ranks: Bronza → Olmos ---- */
+  --rank-bronze: #b8763a;
+  --rank-bronze-soft: #f8ece1;
+  --rank-silver: #7f8aa3;
+  --rank-silver-soft: #eef0f5;
+  --rank-gold: #d99a06;
+  --rank-gold-soft: #fff5d6;
+  --rank-platinum: #1f9e95;
+  --rank-platinum-soft: #e1f5f3;
+  --rank-diamond: #4f7ef0;
+  --rank-diamond-soft: #e6eeff;
+
+  /* ---- Charts (validated with dataviz validator: light surface #fff) ---- */
+  --chart-minutes: #4f46e5;
+  --chart-coins: #f59e0b;
+  --chart-grid: #eceef5;
+  --chart-goal: #81869f;
+
+  /* ---- Avatars (initials on a per-user color; every pair >= 4.5:1) ---- */
+  --color-on-avatar: #ffffff;
+  --avatar-1: #4f46e5;
+  --avatar-2: #047857;
+  --avatar-3: #b45309;
+  --avatar-4: #db2777;
+  --avatar-5: #0e7490;
+  --avatar-6: #7c3aed;
+  --avatar-7: #c2410c;
+  --avatar-8: #2563eb;
+
+  /* ---- Chat ---- */
+  --chat-bg: #eef1f8;
+  --chat-bubble-own: #4f46e5;
+  --chat-bubble-own-text: #ffffff;
+  --chat-bubble-other: #ffffff;
+  --chat-bubble-other-text: #14162b;
+
+  /* ---- Typography ---- */
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --text-xs: 0.75rem;    /* 12 */
+  --text-sm: 0.875rem;   /* 14 */
+  --text-md: 1rem;       /* 16 */
+  --text-lg: 1.125rem;   /* 18 */
+  --text-xl: 1.25rem;    /* 20 */
+  --text-2xl: 1.5rem;    /* 24 */
+  --text-3xl: 1.875rem;  /* 30 */
+  --text-4xl: 2.25rem;   /* 36 */
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --leading-tight: 1.2;
+  --leading-snug: 1.35;
+  --leading-normal: 1.55;
+
+  /* ---- Spacing (4px base) ---- */
+  --space-0: 0;
+  --space-1: 0.25rem;  /* 4 */
+  --space-2: 0.5rem;   /* 8 */
+  --space-3: 0.75rem;  /* 12 */
+  --space-4: 1rem;     /* 16 */
+  --space-5: 1.25rem;  /* 20 */
+  --space-6: 1.5rem;   /* 24 */
+  --space-8: 2rem;     /* 32 */
+  --space-10: 2.5rem;  /* 40 */
+  --space-12: 3rem;    /* 48 */
+  --space-16: 4rem;    /* 64 */
+
+  /* ---- Radius ---- */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 999px;
+
+  /* ---- Elevation ---- */
+  --shadow-sm: 0 1px 2px rgb(20 22 43 / 0.06);
+  --shadow-md: 0 4px 16px rgb(20 22 43 / 0.08);
+  --shadow-lg: 0 12px 40px rgb(20 22 43 / 0.14);
+
+  /* ---- Motion ---- */
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --duration-slow: 320ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* ---- Layout ---- */
+  --sidebar-width: 248px;
+  --topbar-height: 64px;
+  --bottom-nav-height: 64px;
+  --content-max: 1200px;
+  --z-sticky: 10;
+  --z-nav: 20;
+  --z-toast: 50;
+}
+
+/* Dark theme: follows the OS unless the user picked light explicitly… */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --color-bg: #0e1020;
+    --color-surface: #171a2c;
+    --color-surface-2: #1f2338;
+    --color-surface-3: #282d46;
+    --color-border: #2a2f4a;
+    --color-border-strong: #3a4062;
+    --color-text: #eceefb;
+    --color-text-muted: #a3a8c3;
+    --color-text-subtle: #9097b5;
+    --color-overlay: rgb(0 0 0 / 0.6);
+    --color-primary: #7c83f5;
+    --color-primary-hover: #9198fa;
+    --color-primary-soft: #23264a;
+    --color-primary-ink: #b9bdff;
+    --color-on-primary: #0e1020;
+    --color-focus: #9198fa;
+    --color-accent: #a78bfa;
+    --color-coin: #f5b13d;
+    --color-coin-soft: #2e2614;
+    --color-coin-ink: #f7c25a;
+    --color-streak: #fb8a3c;
+    --color-streak-soft: #33211a;
+    --color-streak-ink: #fdba8c;
+    --color-success: #34d399;
+    --color-success-soft: #13291f;
+    --color-success-ink: #6ee7b7;
+    --color-warning: #fbbf24;
+    --color-warning-soft: #2e2512;
+    --color-warning-ink: #fcd34d;
+    --color-danger: #f87171;
+    --color-danger-soft: #2f1719;
+    --color-danger-ink: #fca5a5;
+    --rank-bronze: #d39058;
+    --rank-bronze-soft: #2e2219;
+    --rank-silver: #aab4c8;
+    --rank-silver-soft: #23283a;
+    --rank-gold: #f2c23a;
+    --rank-gold-soft: #2e2813;
+    --rank-platinum: #4fd1c5;
+    --rank-platinum-soft: #142b2b;
+    --rank-diamond: #7fa6ff;
+    --rank-diamond-soft: #1b2545;
+    --chart-minutes: #7c83f5;
+    --chart-coins: #cf8a0c;
+    --chart-grid: #262b44;
+    --chart-goal: #767c9b;
+    --chat-bg: #11142a;
+    --chat-bubble-own: #5b5fe0;
+    --chat-bubble-own-text: #ffffff;
+    --chat-bubble-other: #1f2338;
+    --chat-bubble-other-text: #eceefb;
+    --color-on-avatar: #ffffff;
+    --avatar-1: #4338ca;
+    --avatar-2: #047857;
+    --avatar-3: #b45309;
+    --avatar-4: #be185d;
+    --avatar-5: #0e7490;
+    --avatar-6: #6d28d9;
+    --avatar-7: #c2410c;
+    --avatar-8: #1d4ed8;
+    --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
+    --shadow-md: 0 4px 16px rgb(0 0 0 / 0.35);
+    --shadow-lg: 0 12px 40px rgb(0 0 0 / 0.5);
+  }
+}
+
+/* …or when they picked dark explicitly (same values as above). */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-bg: #0e1020;
+  --color-surface: #171a2c;
+  --color-surface-2: #1f2338;
+  --color-surface-3: #282d46;
+  --color-border: #2a2f4a;
+  --color-border-strong: #3a4062;
+  --color-text: #eceefb;
+  --color-text-muted: #a3a8c3;
+  --color-text-subtle: #9097b5;
+  --color-overlay: rgb(0 0 0 / 0.6);
+  --color-primary: #7c83f5;
+  --color-primary-hover: #9198fa;
+  --color-primary-soft: #23264a;
+  --color-primary-ink: #b9bdff;
+  --color-on-primary: #0e1020;
+  --color-focus: #9198fa;
+  --color-accent: #a78bfa;
+  --color-coin: #f5b13d;
+  --color-coin-soft: #2e2614;
+  --color-coin-ink: #f7c25a;
+  --color-streak: #fb8a3c;
+  --color-streak-soft: #33211a;
+  --color-streak-ink: #fdba8c;
+  --color-success: #34d399;
+  --color-success-soft: #13291f;
+  --color-success-ink: #6ee7b7;
+  --color-warning: #fbbf24;
+  --color-warning-soft: #2e2512;
+  --color-warning-ink: #fcd34d;
+  --color-danger: #f87171;
+  --color-danger-soft: #2f1719;
+  --color-danger-ink: #fca5a5;
+  --rank-bronze: #d39058;
+  --rank-bronze-soft: #2e2219;
+  --rank-silver: #aab4c8;
+  --rank-silver-soft: #23283a;
+  --rank-gold: #f2c23a;
+  --rank-gold-soft: #2e2813;
+  --rank-platinum: #4fd1c5;
+  --rank-platinum-soft: #142b2b;
+  --rank-diamond: #7fa6ff;
+  --rank-diamond-soft: #1b2545;
+  --chart-minutes: #7c83f5;
+  --chart-coins: #cf8a0c;
+  --chart-grid: #262b44;
+  --chart-goal: #767c9b;
+  --chat-bg: #11142a;
+  --chat-bubble-own: #5b5fe0;
+  --chat-bubble-own-text: #ffffff;
+  --chat-bubble-other: #1f2338;
+  --chat-bubble-other-text: #eceefb;
+  --color-on-avatar: #ffffff;
+  --avatar-1: #4338ca;
+  --avatar-2: #047857;
+  --avatar-3: #b45309;
+  --avatar-4: #be185d;
+  --avatar-5: #0e7490;
+  --avatar-6: #6d28d9;
+  --avatar-7: #c2410c;
+  --avatar-8: #1d4ed8;
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-md: 0 4px 16px rgb(0 0 0 / 0.35);
+  --shadow-lg: 0 12px 40px rgb(0 0 0 / 0.5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+    --duration-slow: 0ms;
+  }
+}

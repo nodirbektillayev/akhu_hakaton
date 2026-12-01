@@ -1,3 +1,5 @@
 node_modules/
-data/*.db*
-.env
+backend/data/*.db*
+backend/.env
+frontend/dist/
+*.log
