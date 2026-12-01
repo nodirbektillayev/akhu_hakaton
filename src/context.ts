@@ -1,0 +1,46 @@
+import { EventEmitter } from "node:events";
+import type { Config } from "./config.ts";
+import type { Db } from "./db/index.ts";
+
+/** One generated multiple-choice question. Contains the answer: server-side only. */
+export interface GeneratedQuestion {
+  question: string;
+  options: string[]; // exactly 4
+  correctIndex: number; // 0..3
+  explanation: string;
+}
+
+export interface QuizGenerator {
+  generate(input: {
+    courseTitle: string;
+    topicTitle: string;
+    summary: string;
+  }): Promise<GeneratedQuestion[]>;
+}
+
+/** Events published on ctx.bus (REST -> Socket.IO fan-out). */
+export interface BusEvents {
+  "message:new": { channelId: number; message: unknown };
+  "message:deleted": { channelId: number; messageId: number };
+}
+
+export interface AppContext {
+  db: Db;
+  config: Config;
+  /** Injected clock so streak/heartbeat logic is testable. */
+  now: () => Date;
+  /** null when AI is not configured: quiz falls back to the topic's static questions. */
+  quizGenerator: QuizGenerator | null;
+  bus: EventEmitter;
+}
+
+export function createContext(
+  partial: Pick<AppContext, "db" | "config"> & Partial<AppContext>,
+): AppContext {
+  return {
+    now: () => new Date(),
+    quizGenerator: null,
+    bus: new EventEmitter(),
+    ...partial,
+  };
+}
