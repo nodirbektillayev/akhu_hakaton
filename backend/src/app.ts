@@ -12,6 +12,7 @@ import { createBattleRouter } from "./modules/battle/routes.ts";
 import { createProfileRouter } from "./modules/profile/routes.ts";
 import { createAchievementsRouter } from "./modules/achievements/routes.ts";
 import { createCertificatesRouter } from "./modules/certificates/routes.ts";
+import { createAdminRouter } from "./modules/admin/routes.ts";
 
 export function createApp(ctx: AppContext) {
   const app = express();
@@ -46,6 +47,7 @@ export function createApp(ctx: AppContext) {
   app.use("/api", createProfileRouter(ctx));
   app.use("/api", createAchievementsRouter(ctx));
   app.use("/api", createCertificatesRouter(ctx));
+  app.use("/api/admin", createAdminRouter(ctx));
 
   app.use(notFoundHandler);
   app.use(errorHandler);

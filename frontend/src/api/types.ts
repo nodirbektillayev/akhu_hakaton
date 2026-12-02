@@ -18,6 +18,8 @@ export interface User {
   coins: number;
   rank: RankInfo;
   createdAt: string;
+  /** "admin" can manage courses (/admin). Missing on older servers = "user". */
+  role?: "user" | "admin";
 }
 
 export interface AuthResponse {

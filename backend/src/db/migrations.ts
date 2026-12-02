@@ -2,6 +2,8 @@ import type { Db } from "./tx.ts";
 import { MIGRATION_003_SQL } from "./migrations/003_profile.ts";
 import { MIGRATION_004_SQL } from "./migrations/004_achievements.ts";
 import { MIGRATION_005_SQL } from "./migrations/005_certificates.ts";
+import { MIGRATION_007_SQL } from "./migrations/007_password_reset.ts";
+import { MIGRATION_008_SQL } from "./migrations/008_admin.ts";
 
 /**
  * Versioned schema migrations, applied in order by runMigrations() at openDb().
@@ -204,4 +206,6 @@ export const MIGRATIONS: readonly Migration[] = [
     up: `UPDATE courses SET cover_url = replace(cover_url, '/hqdefault.jpg', '/maxresdefault.jpg')
           WHERE cover_url LIKE 'https://i.ytimg.com/vi/%/hqdefault.jpg';`,
   },
+  { version: 7, name: "password_reset", up: MIGRATION_007_SQL },
+  { version: 8, name: "admin", up: MIGRATION_008_SQL },
 ];

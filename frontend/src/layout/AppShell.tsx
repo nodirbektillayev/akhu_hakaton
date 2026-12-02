@@ -1,5 +1,5 @@
 import { NavLink, Outlet } from "react-router-dom";
-import { Award, BookOpen, Check, Flame, Home, LogOut, Moon, Sun, Trophy, UserRound } from "lucide-react";
+import { Award, BookOpen, Shield, Check, Flame, Home, LogOut, Moon, Sun, Trophy, UserRound } from "lucide-react";
 import { useState } from "react";
 import { Avatar, Button, CoinPill, ProgressRing, RankBadge, StreakPill } from "../components/ui";
 import { useAuth, useUser } from "../state/auth";
@@ -66,7 +66,7 @@ export function AppShell() {
           <span>Bilim</span>
         </div>
         <nav className="shell-nav">
-          {NAV.map(({ to, label, icon: Icon, end }) => (
+          {[...NAV, ...(user.role === "admin" ? [{ to: "/admin", label: "Admin", icon: Shield, end: false }] : [])].map(({ to, label, icon: Icon, end }) => (
             <NavLink key={to} to={to} end={end} className="shell-nav__link">
               <Icon size={20} aria-hidden />
               {label}

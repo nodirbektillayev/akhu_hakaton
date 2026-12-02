@@ -44,6 +44,14 @@ export interface BusEvents {
   "session:revoked": { userId: number; tokenVersion: number };
 }
 
+export interface MailMessage {
+  to: string;
+  subject: string;
+  text: string;
+}
+/** Sends one email. null in AppContext = no mail transport configured. */
+export type Mailer = (msg: MailMessage) => Promise<void>;
+
 export interface AppContext {
   db: Db;
   config: Config;
@@ -53,6 +61,8 @@ export interface AppContext {
   quizGenerator: QuizGenerator | null;
   /** null when GOOGLE_CLIENT_ID is not configured. */
   googleVerifier: GoogleVerifier | null;
+  /** null when no mail transport is configured (dev: links are logged instead). */
+  mailer: Mailer | null;
   bus: EventEmitter;
 }
 
@@ -63,6 +73,7 @@ export function createContext(
     now: () => new Date(),
     quizGenerator: null,
     googleVerifier: null,
+    mailer: null,
     bus: new EventEmitter(),
     ...partial,
   };

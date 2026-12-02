@@ -19,6 +19,9 @@ import ProfilePage from "./pages/Profile";
 import AchievementsPage from "./pages/Achievements";
 import CertificatePage from "./pages/Certificate";
 import CertificateVerifyPage from "./pages/CertificateVerify";
+import ForgotPasswordPage from "./pages/ForgotPassword";
+import ResetPasswordPage from "./pages/ResetPassword";
+import AdminPage from "./pages/Admin";
 
 /** Shown when a stored token could not be checked because the server is unreachable. */
 function OfflineScreen() {
@@ -67,6 +70,8 @@ function App() {
     <Routes>
       <Route path="/login" element={<AuthPage />} />
       <Route path="/register" element={<AuthPage />} />
+      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+      <Route path="/reset-password" element={<ResetPasswordPage />} />
       {/* Public: anyone with the link can verify a certificate */}
       <Route path="/verify/:code" element={<CertificateVerifyPage />} />
       <Route element={<Protected />}>
@@ -82,6 +87,8 @@ function App() {
         <Route path="profile" element={<ProfilePage />} />
         <Route path="achievements" element={<AchievementsPage />} />
         <Route path="courses/:courseId/certificate" element={<CertificatePage />} />
+        {/* Admin only; the page itself checks user.role and the API enforces it. */}
+        <Route path="admin/*" element={<AdminPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>
