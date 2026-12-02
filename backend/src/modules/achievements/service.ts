@@ -30,13 +30,9 @@ import {
 
 const enabledOverride = new WeakMap<AppContext, boolean>();
 
-/**
- * Achievements are on by default, except under NODE_ENV=test: the older test suites
- * assert exact coin totals that achievement rewards would change. Achievement tests
- * turn them on with setAchievementsEnabled(ctx, true).
- */
+/** Achievements are always on (tests included); setAchievementsEnabled exists for targeted tests. */
 export function achievementsEnabled(ctx: AppContext): boolean {
-  return enabledOverride.get(ctx) ?? ctx.config.env !== "test";
+  return enabledOverride.get(ctx) ?? true;
 }
 
 export function setAchievementsEnabled(ctx: AppContext, enabled: boolean): void {

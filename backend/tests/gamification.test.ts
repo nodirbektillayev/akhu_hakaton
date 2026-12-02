@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import request from "supertest";
 import { advance, auth, makeTestEnv, registerUser, type TestEnv } from "./helpers.ts";
+import { setAchievementsEnabled } from "../src/modules/achievements/service.ts";
 import { creditForGap, effectiveStreak } from "../src/modules/gamification/service.ts";
 import { addDays, dayKey } from "../src/lib/time.ts";
 
@@ -420,6 +421,7 @@ test("leaderboard ordering, ties, limit validation, no emails", async () => {
 
 test("rank changes when coins cross 100", async () => {
   const env = makeTestEnv();
+  setAchievementsEnabled(env.ctx, false); // exact daily-goal coins; the rank achievement would add more
   const u = await registerUser(env);
   env.ctx.db.prepare("UPDATE users SET coins = 95 WHERE id = ?").run(u.id);
   const before = await heartbeat(env, u.token);

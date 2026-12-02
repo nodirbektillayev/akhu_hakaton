@@ -6,6 +6,7 @@ import { seedAiAgentsCourse } from "../src/db/seed-ai-agents.ts";
 import { awardCoins } from "../src/lib/coins.ts";
 import { BOTS, roundPoints, seededRng, setBattleRng } from "../src/modules/battle/bot.ts";
 import { advance, auth, makeTestEnv, registerUser, type TestEnv } from "./helpers.ts";
+import { setAchievementsEnabled } from "../src/modules/achievements/service.ts";
 
 interface Setup {
   env: TestEnv;
@@ -17,6 +18,8 @@ interface Setup {
 function setup(opts: { quizGenerator?: QuizGenerator; seed?: number } = {}): Setup {
   const env = makeTestEnv({ quizGenerator: opts.quizGenerator ?? null });
   setBattleRng(env.ctx, seededRng(opts.seed ?? 42));
+  // These tests pin the battle's own coin rules; achievement rewards are covered in achievements.test.ts.
+  setAchievementsEnabled(env.ctx, false);
   const courseId = seedAiAgentsCourse(env.ctx.db, env.clock.now);
   const topicIds = (
     env.ctx.db.prepare("SELECT id FROM topics WHERE course_id = ? ORDER BY position").all(courseId) as Array<{

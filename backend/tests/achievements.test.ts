@@ -174,14 +174,17 @@ test("GET /api/achievements: all definitions, locked with progress for a new use
   assert.equal(coinsOf(env, u.id), 0);
 });
 
-test("achievements are off by default in the test env (older suites assert exact coins)", async () => {
+test("achievements are on by default and can be switched off per context", async () => {
   const env = makeTestEnv();
   const u = await registerUser(env);
   awardCoins(env.ctx.db, u.id, 150, "quiz_pass", env.clock.now);
   onCoinsChanged(env.ctx, u.id);
-  assert.equal(unlockAchievement(env.ctx, u.id, "first_message"), null);
-  assert.deepEqual(unlocked(env, u.id), []);
-  assert.equal(coinsOf(env, u.id), 150);
+  assert.ok(unlocked(env, u.id).includes("rank_silver"));
+  const off = makeTestEnv();
+  setAchievementsEnabled(off.ctx, false);
+  const v = await registerUser(off);
+  assert.equal(unlockAchievement(off.ctx, v.id, "first_message"), null);
+  assert.deepEqual(unlocked(off, v.id), []);
 });
 
 // ---------------------------------------------------------------- battle triggers

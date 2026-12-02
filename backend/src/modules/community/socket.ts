@@ -17,8 +17,8 @@ const sendSchema = z.object({
 const room = (channelId: number) => `channel:${channelId}`;
 const userRoom = (userId: number) => `user:${userId}`;
 
-/** Concurrent Socket.IO connections allowed per user (tabs/devices). */
-export const MAX_SOCKETS_PER_USER = 5;
+/** Concurrent Socket.IO connections allowed per user. A tab may hold two (chat + notifications bell). */
+export const MAX_SOCKETS_PER_USER = 10;
 
 type Ack = (response: Record<string, unknown>) => void;
 
