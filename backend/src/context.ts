@@ -22,6 +22,17 @@ export interface QuizGenerator {
   ): Promise<GeneratedQuestion[]>;
 }
 
+/** Verified claims from a Google ID token. */
+export interface GoogleIdentity {
+  sub: string;
+  email: string;
+  emailVerified: boolean;
+  name: string | null;
+}
+
+/** Verifies a Google ID token (signature, audience, expiry). Throws on an invalid token. */
+export type GoogleVerifier = (idToken: string) => Promise<GoogleIdentity>;
+
 /** Events published on ctx.bus (REST -> Socket.IO fan-out). */
 export interface BusEvents {
   "message:new": { channelId: number; message: unknown };
@@ -36,6 +47,8 @@ export interface AppContext {
   now: () => Date;
   /** null when AI is not configured: quiz falls back to the topic's static questions. */
   quizGenerator: QuizGenerator | null;
+  /** null when GOOGLE_CLIENT_ID is not configured. */
+  googleVerifier: GoogleVerifier | null;
   bus: EventEmitter;
 }
 
@@ -45,6 +58,7 @@ export function createContext(
   return {
     now: () => new Date(),
     quizGenerator: null,
+    googleVerifier: null,
     bus: new EventEmitter(),
     ...partial,
   };

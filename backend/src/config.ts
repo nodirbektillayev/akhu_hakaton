@@ -21,6 +21,10 @@ export interface Config {
     enabled: boolean;
     model: string;
   };
+  google: {
+    /** OAuth 2.0 Web client ID; null disables "Sign in with Google". */
+    clientId: string | null;
+  };
   gamification: {
     dailyGoalSeconds: number;
     /** Max seconds credited for one heartbeat gap. */
@@ -82,6 +86,9 @@ export function loadConfig(overrides: Partial<Config> = {}): Config {
     ai: {
       enabled: Boolean(process.env.ANTHROPIC_API_KEY),
       model: process.env.ANTHROPIC_MODEL || "claude-opus-5-5",
+    },
+    google: {
+      clientId: process.env.GOOGLE_CLIENT_ID?.trim() || null,
     },
     gamification: {
       dailyGoalSeconds: int(process.env.DAILY_GOAL_SECONDS, 900),

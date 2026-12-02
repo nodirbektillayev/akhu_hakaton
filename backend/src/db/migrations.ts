@@ -181,4 +181,14 @@ CREATE TABLE IF NOT EXISTS battle_wins (
 
 export const MIGRATIONS: readonly Migration[] = [
   { version: 1, name: "initial_schema", up: INITIAL_SCHEMA_SQL },
+  {
+    version: 2,
+    name: "google_sign_in",
+    // google_sub: Google's stable account id. NULL for email/password-only accounts.
+    // Google-only accounts store password_hash = '' (no password login possible).
+    up: `
+      ALTER TABLE users ADD COLUMN google_sub TEXT;
+      CREATE UNIQUE INDEX IF NOT EXISTS idx_users_google_sub ON users(google_sub) WHERE google_sub IS NOT NULL;
+    `,
+  },
 ];

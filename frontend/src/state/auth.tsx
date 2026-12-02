@@ -16,6 +16,8 @@ interface AuthState {
   retryBoot: () => void;
   login: (login: string, password: string) => Promise<void>;
   register: (input: { username: string; email: string; password: string; displayName: string }) => Promise<void>;
+  /** Sign in with a Google ID token from Google Identity Services. */
+  loginWithGoogle: (credential: string) => Promise<void>;
   logout: () => void;
   /** Merge fresh numbers (coins, rank) into the cached user. */
   patchUser: (patch: Partial<User>) => void;
@@ -124,11 +126,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [accept],
   );
 
+  const loginWithGoogle = useCallback(
+    async (credential: string) => {
+      accept(await api<AuthResponse>("/auth/google", { method: "POST", body: { credential } }));
+    },
+    [accept],
+  );
+
   const patchUser = useCallback((patch: Partial<User>) => setUser((u) => (u ? { ...u, ...patch } : u)), []);
 
   const value = useMemo(
-    () => ({ user, token, booting, bootError, retryBoot, login, register, logout, patchUser }),
-    [user, token, booting, bootError, retryBoot, login, register, logout, patchUser],
+    () => ({ user, token, booting, bootError, retryBoot, login, register, loginWithGoogle, logout, patchUser }),
+    [user, token, booting, bootError, retryBoot, login, register, loginWithGoogle, logout, patchUser],
   );
   return <AuthCtx.Provider value={value}>{children}</AuthCtx.Provider>;
 }

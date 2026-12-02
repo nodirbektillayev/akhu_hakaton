@@ -3,10 +3,13 @@ import bcrypt from "bcryptjs";
 import { rateLimit } from "express-rate-limit";
 import { z } from "zod";
 import type { AppContext } from "../../context.ts";
-import { conflict, unauthorized } from "../../lib/errors.ts";
+import { HttpError, conflict, unauthorized } from "../../lib/errors.ts";
 import { getRank } from "../../lib/ranks.ts";
 import { currentUser, requireAuth, signToken } from "../../middleware/auth.ts";
 import { parse } from "../../middleware/validate.ts";
+import { upsertGoogleUser } from "./google.ts";
+
+const googleSchema = z.object({ credential: z.string().min(20).max(4096) });
 
 const BCRYPT_MAX_BYTES = 72;
 
@@ -129,9 +132,36 @@ export function createAuthRouter(ctx: AppContext): Router {
     const row = ctx.db
       .prepare("SELECT * FROM users WHERE username = ? OR email = ?")
       .get(input.login, input.login.toLowerCase()) as unknown as UserRow | undefined;
-    const ok = await bcrypt.compare(input.password, row?.password_hash ?? DUMMY_HASH);
-    if (!row || !ok) throw unauthorized("Login yoki parol noto'g'ri");
+    // Google-only accounts have an empty password_hash: compare against the dummy so they
+    // can't log in with a password and the timing matches an unknown user.
+    const hash = row?.password_hash ? row.password_hash : DUMMY_HASH;
+    const ok = await bcrypt.compare(input.password, hash);
+    if (!row || !row.password_hash || !ok) throw unauthorized("Login yoki parol noto'g'ri");
     res.json({ token: signToken(ctx, row.id), user: publicUser(row) });
+  });
+
+  /** Public: tells the frontend whether to show "Google bilan kirish". */
+  router.get("/config", (_req, res) => {
+    res.json({ googleClientId: ctx.config.google.clientId });
+  });
+
+  /** Sign in / sign up with a Google ID token (from Google Identity Services). */
+  router.post("/google", limiter, async (req, res) => {
+    const verifier = ctx.googleVerifier;
+    if (!verifier) {
+      throw new HttpError(503, "GOOGLE_DISABLED", "Google bilan kirish hozircha sozlanmagan");
+    }
+    const { credential } = parse(googleSchema, req.body);
+    let identity;
+    try {
+      identity = await verifier(credential);
+    } catch {
+      throw unauthorized("Google tokeni yaroqsiz yoki muddati o'tgan");
+    }
+    if (!identity.emailVerified) throw unauthorized("Google akkauntidagi email tasdiqlanmagan");
+    const id = upsertGoogleUser(ctx, identity);
+    const row = ctx.db.prepare("SELECT * FROM users WHERE id = ?").get(id) as unknown as UserRow;
+    res.json({ token: signToken(ctx, id), user: publicUser(row) });
   });
 
   router.get("/me", requireAuth(ctx), (req, res) => {

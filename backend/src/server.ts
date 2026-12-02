@@ -6,6 +6,7 @@ import { seedIfEmpty } from "./db/seed.ts";
 import { createContext } from "./context.ts";
 import { createApp } from "./app.ts";
 import { createClaudeQuizGenerator } from "./modules/quiz/ai.ts";
+import { createGoogleVerifier } from "./modules/auth/google.ts";
 import { attachCommunitySocket } from "./modules/community/socket.ts";
 
 const config = loadConfig();
@@ -16,6 +17,7 @@ const ctx = createContext({
   db,
   config,
   quizGenerator: config.ai.enabled ? createClaudeQuizGenerator(config.ai.model) : null,
+  googleVerifier: config.google.clientId ? createGoogleVerifier(config.google.clientId) : null,
 });
 
 const app = createApp(ctx);

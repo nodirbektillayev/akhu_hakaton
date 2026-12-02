@@ -48,8 +48,17 @@ Brauzerda http://localhost:5173 ni oching, ro'yxatdan o'ting va "Kurslar" bo'lim
 | `DB_PATH` | SQLite fayli (standart `./data/app.db`) |
 | `CORS_ORIGINS` | Frontend manzillari, vergul bilan |
 | `TRUST_PROXY` | Reverse proxy ortida bo'lsa hop soni (masalan `1`) |
+| `GOOGLE_CLIENT_ID` | "Google bilan kirish" uchun OAuth Web client ID (bo'lmasa faqat email/parol) |
 | `ANTHROPIC_API_KEY` | AI savollar uchun (bo'lmasa zaxira savollar) |
 | `DAILY_GOAL_SECONDS` | Kunlik maqsad (standart 900 = 15 daqiqa) |
+
+### Google bilan kirishni yoqish
+
+1. https://console.cloud.google.com → **APIs & Services → Credentials → Create credentials → OAuth client ID**.
+2. Application type: **Web application**. *Authorized JavaScript origins*: `http://localhost:5173` (va production manzilingiz).
+3. Client ID'ni `backend/.env` ga yozing: `GOOGLE_CLIENT_ID=xxxx.apps.googleusercontent.com` va backendni qayta ishga tushiring.
+
+Kirish sahifasida "Google bilan kirish" tugmasi paydo bo'ladi. Shu email bilan oldin ro'yxatdan o'tgan bo'lsangiz, Google akkaunt o'sha hisobga bog'lanadi; Gmail + parol bilan kirish ham ishlayveradi.
 
 ## Tekshirish
 

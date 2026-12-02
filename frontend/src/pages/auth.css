@@ -141,3 +141,19 @@
   .auth-feature__icon { width: 32px; height: 32px; }
   .auth-card { padding: var(--space-5); border-radius: var(--radius-lg); }
 }
+
+/* ---- Google sign-in ---- */
+.auth-google { display: grid; gap: var(--space-4); }
+.auth-google__slot { display: flex; justify-content: center; min-height: 44px; }
+.auth-google__slot[aria-busy="true"] { opacity: 0.6; pointer-events: none; }
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--color-text-subtle);
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.auth-divider::before,
+.auth-divider::after { content: ""; flex: 1; height: 1px; background: var(--color-border); }

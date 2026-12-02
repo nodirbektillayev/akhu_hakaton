@@ -4,6 +4,7 @@ import { BookOpen, Eye, EyeOff, Swords, Users } from "lucide-react";
 import { ApiError, errorMessage } from "../api/client";
 import { Alert, Button, Field, Input, Spinner } from "../components/ui";
 import { useAuth } from "../state/auth";
+import { GoogleSignIn } from "../components/GoogleSignIn";
 import "./auth.css";
 
 type Mode = "login" | "register";
@@ -195,6 +196,8 @@ function AuthView({ mode }: { mode: Mode }) {
               )}
             </Alert>
           )}
+
+          <GoogleSignIn mode={mode} onError={(message) => setServerError({ message, details: [] })} />
 
           <form className="auth-form" onSubmit={onSubmit} noValidate>
             {isLogin ? (
