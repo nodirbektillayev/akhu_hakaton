@@ -6,7 +6,7 @@ import request from "supertest";
 import { Server } from "socket.io";
 import { io as ioClient, type Socket as ClientSocket } from "socket.io-client";
 import { createApp } from "../src/app.ts";
-import { attachCommunitySocket } from "../src/modules/community/socket.ts";
+import { MAX_SOCKETS_PER_USER, attachCommunitySocket } from "../src/modules/community/socket.ts";
 import { advance, auth, makeTestEnv, registerUser, type TestEnv } from "./helpers.ts";
 
 // ---------------------------------------------------------------- helpers
@@ -571,13 +571,13 @@ test("socket: typing limit is per user across sockets", async (t) => {
   assert.equal(limited.error?.code, "RATE_LIMITED");
 });
 
-test("socket: at most 5 concurrent connections per user", async (t) => {
+test("socket: at most MAX_SOCKETS_PER_USER concurrent connections per user", async (t) => {
   const { env, alice } = await setup();
   const bob = await registerUser(env);
   const s = await startSocketServer(env);
   t.after(s.close);
   const conns = [];
-  for (let i = 0; i < 5; i++) conns.push(await connect(s, alice.token));
+  for (let i = 0; i < MAX_SOCKETS_PER_USER; i++) conns.push(await connect(s, alice.token));
   await assert.rejects(connect(s, alice.token), /too_many_connections/);
   // other users are unaffected
   assert.equal((await connect(s, bob.token)).connected, true);
