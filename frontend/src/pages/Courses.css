@@ -25,7 +25,7 @@
   position: relative;
   display: grid;
   place-items: center;
-  height: 128px;
+  aspect-ratio: 16 / 9; /* full YouTube frame, never cropped */
   overflow: hidden;
   color: var(--color-on-primary);
   background:
@@ -45,8 +45,8 @@
   object-fit: cover;
 }
 .courses-cover--compact {
-  width: 72px;
-  height: 72px;
+  width: 96px;
+  height: 54px; /* 16:9, like the video cover */
   border-radius: var(--radius-md);
   flex: none;
 }
@@ -158,4 +158,18 @@
   padding-top: var(--space-1);
   position: relative;
   z-index: 2;
+}
+
+/* ---------- Featured layout (catalog with a single course) ---------- */
+.courses-grid--featured { grid-template-columns: minmax(0, 1fr); container-type: inline-size; }
+/* Side-by-side only when the 16:9 frame is tall enough to match the text column. */
+@container (min-width: 880px) {
+  .courses-grid--featured .courses-card { flex-direction: row; }
+  /* Keep the video frame at 16:9 so the YouTube cover is never cropped; the body is sized to match. */
+  .courses-grid--featured .courses-card { align-items: center; }
+  .courses-grid--featured .courses-card > :first-child { flex: 0 0 56%; height: auto; aspect-ratio: 16 / 9; align-self: stretch; }
+  .courses-grid--featured .courses-card__body { padding: var(--space-5) var(--space-6); gap: var(--space-3); justify-content: center; }
+  .courses-grid--featured .courses-card__title { font-size: var(--text-2xl); }
+  .courses-grid--featured .courses-card__desc { -webkit-line-clamp: 3; line-clamp: 3; font-size: var(--text-md); }
+  .courses-grid--featured .courses-card__actions { max-width: 320px; }
 }

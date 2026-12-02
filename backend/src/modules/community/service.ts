@@ -4,6 +4,7 @@ import type { Db } from "../../db/index.ts";
 import { badRequest, forbidden, notFound } from "../../lib/errors.ts";
 import { isEnrolled } from "../../lib/progress.ts";
 import type { AuthUser } from "../../middleware/auth.ts";
+import { onMessageCreated } from "../achievements/service.ts";
 
 export const MAX_BODY_LENGTH = 2000;
 export const EXCERPT_LENGTH = 100;
@@ -249,6 +250,7 @@ export function createMessage(ctx: AppContext, user: AuthUser, input: CreateMess
   const message = getMessageDto(ctx.db, Number(result.lastInsertRowid));
   if (!message) throw new Error("inserted message not found");
   emit(ctx, "message:new", { channelId: input.channelId, message });
+  onMessageCreated(ctx, user.id); // achievements: first message
   return message;
 }
 

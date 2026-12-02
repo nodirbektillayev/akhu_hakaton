@@ -277,7 +277,7 @@ export default function CoursesPage() {
                 </EmptyState>
               </div>
             ) : (
-              <div className="courses-grid">
+              <div className={data.all.length === 1 ? "courses-grid courses-grid--featured" : "courses-grid"}>
                 {data.all.map((c) => (
                   <CatalogCard key={c.id} course={c} />
                 ))}

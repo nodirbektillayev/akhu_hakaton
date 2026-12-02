@@ -1,7 +1,7 @@
 import { useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, BookOpen, CheckCircle2, Coins, Flame, RefreshCw, TrendingUp, Trophy } from "lucide-react";
-import type { Dashboard, LeaderboardEntry, WeeklyStats } from "../api/types";
+import { ArrowRight, BookOpen, CheckCircle2, Coins, Flame, PlayCircle, RefreshCw, TrendingUp, Trophy } from "lucide-react";
+import type { CourseDetail, Dashboard, LeaderboardEntry, WeeklyStats } from "../api/types";
 import { useApi } from "../api/useApi";
 import {
   Alert,
@@ -122,6 +122,8 @@ function DashboardView({
           </p>
         </header>
 
+        <ContinueCard courses={data.enrolledCourses} />
+
         <section className="dash-stats" aria-label="Ko'rsatkichlar">
           <StatTile
             icon={<Flame size={24} />}
@@ -161,6 +163,45 @@ function DashboardView({
         <WeeklyCard weekly={weekly} goalSeconds={goalSeconds} />
       </aside>
     </div>
+  );
+}
+
+/* ------------------------------------------------------------------ continue learning */
+
+/** "Davom ettirish" hero: the next unfinished lesson of the most recent unfinished course. */
+function ContinueCard({ courses }: { courses: Dashboard["enrolledCourses"] }) {
+  const course = courses.find((c) => c.progressPercent < 100) ?? null;
+  const { data } = useApi<CourseDetail>(course ? `/courses/${course.id}` : null);
+  if (!course) return null;
+  const next = data?.topics.find((t) => !t.completed) ?? data?.topics[0] ?? null;
+  const href = next ? `/courses/${course.id}/topics/${next.id}` : `/courses/${course.id}`;
+  return (
+    <Card pad={false} className="dash-continue">
+      <Link to={href} className="dash-continue__media" aria-hidden tabIndex={-1}>
+        {course.coverUrl ? <img src={course.coverUrl} alt="" loading="lazy" /> : <span className="dash-continue__ph" />}
+        <span className="dash-continue__play">
+          <PlayCircle size={40} />
+        </span>
+      </Link>
+      <div className="dash-continue__body">
+        <span className="dash-continue__eyebrow">Davom ettirish</span>
+        <h2 className="dash-continue__title">{next ? next.title : course.title}</h2>
+        <p className="muted dash-continue__meta">
+          {course.title}
+          {next && ` · ${next.position}-dars`}
+          {next && next.durationSec > 0 && ` · ${Math.round(next.durationSec / 60)} daq`}
+        </p>
+        <div className="dash-continue__progress">
+          <ProgressBar value={course.progressPercent} label="Kurs progressi" size="sm" />
+          <span className="tabular muted">
+            {course.completedTopics}/{course.topicCount} · {course.progressPercent}%
+          </span>
+        </div>
+        <Link to={href} className="c-btn c-btn--primary dash-continue__cta">
+          <PlayCircle size={18} aria-hidden /> {course.completedTopics === 0 ? "Boshlash" : "Davom etish"}
+        </Link>
+      </div>
+    </Card>
   );
 }
 

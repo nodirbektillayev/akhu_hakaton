@@ -123,6 +123,14 @@ export default function CommunityPage() {
       }
     });
     s.on("auth:expired", expire);
+    // Sessions revoked (password change / logout-all): retry with whatever token is stored now.
+    // This device got a fresh token and reconnects; other devices fail the handshake and log out.
+    s.on("auth:revoked", () => {
+      window.clearTimeout(retry);
+      retry = window.setTimeout(() => {
+        if (!done) s.connect();
+      }, 1500);
+    });
     s.connect();
     setSocket(s);
     return () => {

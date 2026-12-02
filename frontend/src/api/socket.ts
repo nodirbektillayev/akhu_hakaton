@@ -22,6 +22,9 @@ export interface ServerToClientEvents {
   "message:deleted": (payload: { channelId: number; messageId: number }) => void;
   typing: (payload: TypingEvent) => void;
   "auth:expired": () => void;
+  /** Server dropped this socket after a password change / logout-all; reconnect with the current token. */
+  "auth:revoked": () => void;
+  "notification:new": (notification: unknown) => void;
 }
 
 export interface ClientToServerEvents {

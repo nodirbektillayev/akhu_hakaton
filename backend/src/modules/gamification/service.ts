@@ -5,6 +5,7 @@ import { awardCoins } from "../../lib/coins.ts";
 import { enrolledCoursesWithProgress } from "../../lib/progress.ts";
 import { getRank, type RankInfo } from "../../lib/ranks.ts";
 import { addDays, dayKey, dayStartMs, lastDays } from "../../lib/time.ts";
+import { onDailyGoalReached } from "../achievements/service.ts";
 
 /** Coins for reaching the daily goal: base 10 + 2 per streak day, capped at 7 days. */
 export function dailyGoalReward(streak: number): number {
@@ -107,6 +108,7 @@ export function recordHeartbeat(ctx: AppContext, userId: number): HeartbeatResul
     ).run(newStreak, newStreak, day, userId);
     const reward = dailyGoalReward(newStreak);
     awardCoins(db, userId, reward, "daily_goal", now, day);
+    onDailyGoalReached(ctx, userId); // achievements: streaks, early bird, ranks
     return reward;
   }
 

@@ -1,7 +1,7 @@
 import type { Db } from "../db/index.ts";
 import { dayKey } from "./time.ts";
 
-export type CoinReason = "daily_goal" | "quiz_pass" | "battle_win";
+export type CoinReason = "daily_goal" | "quiz_pass" | "battle_win" | "achievement";
 
 /**
  * Credit coins to a user and record the transaction.

@@ -1,5 +1,5 @@
 import { NavLink, Outlet } from "react-router-dom";
-import { Award, BookOpen, Home, LogOut, Moon, Sun, Trophy, UserRound } from "lucide-react";
+import { Award, BookOpen, Check, Flame, Home, LogOut, Moon, Sun, Trophy, UserRound } from "lucide-react";
 import { useState } from "react";
 import { Avatar, Button, CoinPill, ProgressRing, RankBadge, StreakPill } from "../components/ui";
 import { useAuth, useUser } from "../state/auth";
@@ -21,14 +21,24 @@ function DailyTimer() {
   const pct = Math.min(100, (a.todaySeconds / a.goalSeconds) * 100);
   return (
     <div className="shell-timer" title={a.active ? "Vaqt hisoblanmoqda" : "Pauza: faol emassiz"}>
-      <ProgressRing value={pct} size={36} stroke={4} color="var(--color-streak)" label="Kunlik maqsad">
-        <span style={{ fontSize: 10, fontWeight: 700 }}>{Math.floor(pct)}%</span>
+      <ProgressRing
+        value={pct}
+        size={38}
+        stroke={4}
+        color={a.goalReached ? "var(--color-success)" : "var(--color-streak)"}
+        label={`Kunlik maqsad: ${Math.floor(pct)}%`}
+      >
+        {a.goalReached ? (
+          <Check size={16} strokeWidth={3} style={{ color: "var(--color-success)" }} aria-hidden />
+        ) : (
+          <Flame size={16} style={{ color: "var(--color-streak)" }} aria-hidden />
+        )}
       </ProgressRing>
       <div className="shell-timer__text">
         <span className="tabular">
-          {a.goalReached ? "Bajarildi ✓" : `${formatClock(a.todaySeconds)} / ${formatClock(a.goalSeconds)}`}
+          {a.goalReached ? "Maqsad bajarildi" : `${formatClock(a.todaySeconds)} / ${formatClock(a.goalSeconds)}`}
         </span>
-        <span className="subtle">{a.active ? "Bugungi vaqt" : "Pauza"}</span>
+        <span className="subtle">{a.goalReached ? `Bugun ${Math.round(a.todaySeconds / 60)} daqiqa` : a.active ? "Kunlik maqsad" : "Pauza"}</span>
       </div>
     </div>
   );

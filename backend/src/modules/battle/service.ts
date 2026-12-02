@@ -3,6 +3,7 @@ import { tx } from "../../db/index.ts";
 import { awardCoins } from "../../lib/coins.ts";
 import { HttpError, forbidden, notFound } from "../../lib/errors.ts";
 import { QUIZ_PASS_PERCENT, isEnrolled } from "../../lib/progress.ts";
+import { onBattleFinished } from "../achievements/service.ts";
 import { courseProgressPercent, percent, type BattleOutcome } from "../courses/service.ts";
 import { sanitizeQuestions } from "../quiz/ai.ts";
 import { QUIZ_PASS_COINS, getQuizService } from "../quiz/service.ts";
@@ -485,6 +486,7 @@ export function createBattleService(ctx: AppContext, opts: { rng?: Rng } = {}) {
         nowIso,
         row.id,
       );
+      onBattleFinished(ctx, userId); // achievements: wins, perfect battle, topic/course completion, ranks
       return r;
     });
 

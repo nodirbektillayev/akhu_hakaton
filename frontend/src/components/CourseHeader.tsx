@@ -1,5 +1,5 @@
 import { Link, NavLink, useLocation } from "react-router-dom";
-import { ArrowLeft, MessagesSquare, PlayCircle } from "lucide-react";
+import { ArrowLeft, Award, MessagesSquare, PlayCircle } from "lucide-react";
 import type { CourseCard } from "../api/types";
 import { ProgressBar, Skeleton } from "./ui";
 import "./CourseHeader.css";
@@ -40,6 +40,11 @@ export function CourseHeader({ course }: { course: CourseCard | null }) {
             <NavLink to={`/courses/${course.id}/community`} className="c-tab">
               <MessagesSquare size={16} aria-hidden /> Hamjamiyat
             </NavLink>
+            {course.enrolled && course.progressPercent === 100 && (
+              <NavLink to={`/courses/${course.id}/certificate`} className="c-tab">
+                <Award size={16} aria-hidden /> Sertifikat
+              </NavLink>
+            )}
           </nav>
         )}
       </div>

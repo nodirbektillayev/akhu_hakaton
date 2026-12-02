@@ -35,7 +35,7 @@ export const AI_AGENTS_COURSE = {
     "planning, multi-agent systems and metacognition. Later lessons cover context engineering, memory, agentic " +
     "protocols (MCP, A2A, NLWeb), computer use agents, and running trustworthy agents in production.",
   level: "beginner",
-  coverUrl: "https://i.ytimg.com/vi/3zgm60bXmQk/hqdefault.jpg",
+  coverUrl: "https://i.ytimg.com/vi/3zgm60bXmQk/maxresdefault.jpg",
   topics: [
     {
       videoId: "3zgm60bXmQk",

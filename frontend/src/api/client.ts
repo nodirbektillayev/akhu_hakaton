@@ -75,7 +75,9 @@ export async function api<T>(
   }
   if (!res.ok) {
     const e = (data as { error?: { code?: string; message?: string; details?: unknown } } | null)?.error;
-    if (res.status === 401 && token) onUnauthorized?.();
+    // Only log out if this request used the CURRENT token: a request that left with an old token
+    // just before a password change / logout-all must not log this device out.
+    if (res.status === 401 && token && token === tokenStore.get()) onUnauthorized?.();
     throw new ApiError(res.status, e?.code ?? "HTTP_ERROR", e?.message ?? "Xatolik yuz berdi", e?.details);
   }
   return data as T;

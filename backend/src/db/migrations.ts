@@ -197,4 +197,11 @@ export const MIGRATIONS: readonly Migration[] = [
   { version: 3, name: "profile", up: MIGRATION_003_SQL },
   { version: 4, name: "achievements", up: MIGRATION_004_SQL },
   { version: 5, name: "certificates", up: MIGRATION_005_SQL },
+  {
+    // 4:3 hqdefault thumbnails have black bars baked in; maxresdefault is a clean 16:9 frame.
+    version: 6,
+    name: "hd_course_covers",
+    up: `UPDATE courses SET cover_url = replace(cover_url, '/hqdefault.jpg', '/maxresdefault.jpg')
+          WHERE cover_url LIKE 'https://i.ytimg.com/vi/%/hqdefault.jpg';`,
+  },
 ];

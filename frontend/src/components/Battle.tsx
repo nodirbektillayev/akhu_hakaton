@@ -292,7 +292,7 @@ function BattleArena({
         );
       } catch (e) {
         if (e instanceof ApiError && e.status === 404) {
-          onAbort("Bellashuv topilmadi yoki muddati tugagan.");
+          onAbort("Battle topilmadi yoki muddati tugagan.");
         } else if (e instanceof ApiError && (e.status === 409 || e.status === 400)) {
           await resync();
         } else {
@@ -644,7 +644,7 @@ export function Battle({
     (b: BattleState) => {
       if (!b.result) {
         setPhase({ kind: "setup" });
-        setMessage({ tone: "info", text: "Bellashuv yakunlandi. Yangisini boshlashingiz mumkin." });
+        setMessage({ tone: "info", text: "Battle yakunlandi. Yangisini boshlashingiz mumkin." });
         return;
       }
       const result = b.result;
@@ -775,7 +775,7 @@ export function Battle({
             icon={<Swords size={18} aria-hidden />}
             className="battle-start"
           >
-            {cooldownLeft > 0 ? <span className="tabular">Kuting · {mmss(cooldownLeft)}</span> : "Bellashuvni boshlash"}
+            {cooldownLeft > 0 ? <span className="tabular">Kuting · {mmss(cooldownLeft)}</span> : "Battle'ni boshlash"}
           </Button>
         </div>
       )}

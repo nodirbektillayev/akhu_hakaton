@@ -16,6 +16,7 @@ const silent = { log: () => {} };
 
 const APP_TABLES = [
   "battle_wins",
+  "certificates",
   "battles",
   "channels",
   "coin_transactions",
@@ -23,11 +24,13 @@ const APP_TABLES = [
   "daily_activity",
   "enrollments",
   "messages",
+  "notifications",
   "quiz_attempts",
   "quizzes",
   "topic_progress",
   "topic_views",
   "topics",
+  "user_achievements",
   "users",
 ];
 

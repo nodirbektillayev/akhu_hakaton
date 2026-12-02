@@ -27,8 +27,8 @@ Branch: `overnight/loop` (faqat lokal commit, push yo'q).
 - [x] C1. Google bilan kirish (Google Identity Services ID token, server tekshiruvi, `GOOGLE_CLIENT_ID` env) + email/parol bilan akkaunt bog'lash.
 - [ ] C2. Profil sahifasi: ism, parolni o'zgartirish, barcha qurilmalardan chiqish, statistika.
 - [ ] C3. Parolni tiklash (token, muddat, bir martalik; SMTP sozlanmagan bo'lsa dev logga link).
-- [ ] C4. Yutuqlar (achievements/badges) + bildirishnomalar.
-- [ ] C5. Kurs sertifikati (100% tugatganda).
+- [x] C4. Yutuqlar (achievements/badges) + bildirishnomalar.
+- [x] C5. Kurs sertifikati (100% tugatganda).
 - [ ] C6. Admin panel: kurs/dars boshqaruvi, YouTube playlistdan import (rol: admin).
 - [ ] C7. Ship-readiness: Playwright E2E (asosiy oqimlar), yuk testi, yakuniy security review, hujjatlar, `docs/RELEASE.md`.
 
@@ -41,3 +41,4 @@ Branch: `overnight/loop` (faqat lokal commit, push yo'q).
 - 09:1x — A2 (versiyali migratsiyalar) tekshirildi: 102/102 test, eski baza toza yangilanadi. Commit ec6e938.
 - 09:3x — C1 Google bilan kirish (ID token tekshiruvi, akkaunt bog'lash, tugma). 107/107 test, frontend build OK. Commit df12f6c.
 - Sayt ishga tushirildi: backend :4000, frontend :5173; smoke E2E o'tdi. Eski baza zaxirada: backend/data/app.backup-20261202.db.
+- 10:0x — "Bot bilan battle" → "Battle". Yangi funksiyalar: Profil (ism, parol, barcha qurilmalardan chiqish, token_version), Yutuqlar + bildirishnomalar (14 yutuq, qo'ng'iroqcha, socket push), Kurs sertifikati (ommaviy tekshirish /verify/:code). Parol almashganda ochiq socketlar ham uziladi. Dizayn tanqidi asosida: "Davom ettirish" bloki, top-bar halqa, mobil 2x2 statistika, 360px top-bar, 16:9 HD muqovalar (migratsiya v6), o'zbekcha sanalar. Backend 145/145, frontend build OK.

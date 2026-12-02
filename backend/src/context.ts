@@ -38,6 +38,10 @@ export interface BusEvents {
   "message:new": { channelId: number; message: unknown };
   "message:updated": { channelId: number; message: unknown };
   "message:deleted": { channelId: number; messageId: number };
+  /** A notification for one user (pushed to the socket room `user:<id>`). */
+  "notification:new": { userId: number; notification: unknown };
+  /** token_version was bumped (password change / logout-all): drop sockets with older tokens. */
+  "session:revoked": { userId: number; tokenVersion: number };
 }
 
 export interface AppContext {

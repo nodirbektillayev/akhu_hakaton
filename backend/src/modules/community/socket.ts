@@ -15,6 +15,7 @@ const sendSchema = z.object({
 });
 
 const room = (channelId: number) => `channel:${channelId}`;
+const userRoom = (userId: number) => `user:${userId}`;
 
 /** Concurrent Socket.IO connections allowed per user (tabs/devices). */
 export const MAX_SOCKETS_PER_USER = 5;
@@ -92,6 +93,7 @@ export function attachCommunitySocket(io: Server, ctx: AppContext): () => void {
     }
     socket.data.user = verified.user;
     socket.data.exp = verified.exp;
+    socket.data.tv = verified.tv;
     next();
   });
 
@@ -133,10 +135,26 @@ export function attachCommunitySocket(io: Server, ctx: AppContext): () => void {
         console.error(err);
       }
     };
+  // Notifications: every socket sits in its user's private room.
+  const onNotification = (p: BusEvents["notification:new"]) =>
+    io.to(userRoom(p.userId)).emit("notification:new", p.notification);
+  // Password change / logout-all: disconnect this user's sockets that still carry an older token.
+  const onRevoked = (p: BusEvents["session:revoked"]) => {
+    const members = io.sockets.adapter.rooms.get(userRoom(p.userId));
+    if (!members) return;
+    for (const socketId of [...members]) {
+      const s = io.sockets.sockets.get(socketId);
+      if (!s || (s.data.tv as number) >= p.tokenVersion) continue;
+      s.emit("auth:revoked");
+      s.disconnect(true);
+    }
+  };
   const listeners = [
     ["message:new", safe(onNew)],
     ["message:updated", safe(onUpdated)],
     ["message:deleted", safe(onDeleted)],
+    ["notification:new", safe(onNotification)],
+    ["session:revoked", safe(onRevoked)],
   ] as const;
   for (const [event, fn] of listeners) ctx.bus.on(event, fn as (p: unknown) => void);
 
@@ -150,6 +168,7 @@ export function attachCommunitySocket(io: Server, ctx: AppContext): () => void {
       socketsByUser.set(user.id, mine);
     }
     mine.add(socket.id);
+    void socket.join(userRoom(user.id));
     socket.on("disconnect", () => {
       const set = socketsByUser.get(user.id);
       set?.delete(socket.id);
