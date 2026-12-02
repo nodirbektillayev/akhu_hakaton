@@ -11,8 +11,8 @@ Branch: `overnight/loop` (faqat lokal commit, push yo'q).
 5. Push, deploy, tashqi xizmatlarga yozish — YO'Q. Ruxsat rad etilgan buyruqni aylanib o'tmaydi, jurnalga yozadi.
 
 ## 1-bosqich — Arxitektura: scalability + security
-- [~] A1. Baseline: yuk testi (autocannon) asosiy endpointlarda, SQLite indekslar/so'rovlar profili, N+1 va og'ir so'rovlarni tuzatish; natijalar `docs/perf.md`.
-- [~] A2. Ma'lumotlar qatlami: versiyali migratsiyalar (schema_migrations), repository qatlami, prepared statement keshlash.
+- [ ] A1. Baseline: yuk testi (autocannon) asosiy endpointlarda, SQLite indekslar/so'rovlar profili, N+1 va og'ir so'rovlarni tuzatish; natijalar `docs/perf.md`.
+- [x] A2. Ma'lumotlar qatlami: versiyali migratsiyalar (schema_migrations), repository qatlami, prepared statement keshlash.
 - [ ] A3. Gorizontal masshtab: rate-limit va in-memory holatlar (quiz pending, socket presence, limiterlar) uchun almashtiriladigan store interfeysi; ixtiyoriy Redis (`REDIS_URL`) + Socket.IO adapter; stateless ishlash hujjati.
 - [ ] A4. Security hardening: token_version (barcha sessiyalardan chiqish/revoke), audit log, CSP va xavfsizlik headerlari (frontend serve uchun ham), `npm audit`, secretlar, mustaqil security review + PoC.
 - [ ] A5. Observability: strukturali log (request id), readiness/liveness, asosiy metrikalar, graceful shutdown.
@@ -24,7 +24,7 @@ Branch: `overnight/loop` (faqat lokal commit, push yo'q).
 - [ ] B3. Accessibility: klaviatura, fokus, kontrast, screen reader; design system hujjatini yangilash.
 
 ## 3-bosqich — Yangi funksiyalar (har biri test + ship-ready)
-- [ ] C1. Google bilan kirish (Google Identity Services ID token, server tekshiruvi, `GOOGLE_CLIENT_ID` env) + email/parol bilan akkaunt bog'lash.
+- [x] C1. Google bilan kirish (Google Identity Services ID token, server tekshiruvi, `GOOGLE_CLIENT_ID` env) + email/parol bilan akkaunt bog'lash.
 - [ ] C2. Profil sahifasi: ism, parolni o'zgartirish, barcha qurilmalardan chiqish, statistika.
 - [ ] C3. Parolni tiklash (token, muddat, bir martalik; SMTP sozlanmagan bo'lsa dev logga link).
 - [ ] C4. Yutuqlar (achievements/badges) + bildirishnomalar.
@@ -37,3 +37,7 @@ Branch: `overnight/loop` (faqat lokal commit, push yo'q).
 - 23:5x — Review→fix→validate workflow tugadi: 29 topilma, 27 tasdiqlandi va tuzatildi (eski quiz endpointlari orqali coin olish, taymer video paytida to'xtashi, auth logout, mobil chat, kontrast). Backend 92/92, frontend build OK, jonli E2E OK. Commit b91b6fa.
 - Iteratsiya 1 boshlandi: A1 + A2 (yuk testi + migratsiyalar/ma'lumotlar qatlami).
   - Iteratsiya workflow skripti (qayta ishlatiladi): C:\Users\user\.claude\projects\d--hakaton\c03889d6-b9e7-4312-bd2e-783f5a2efa3e\workflows\scripts\bilim-iteration-wf_b568b4ac-e8c.js — args: {root, scratch, portBase (har iteratsiyada +100), item, reviewFocus, e2eExtra, steps:[[{key, owns, prompt}]]}. Iteratsiya 1 run: wf_b568b4ac-e8c (portBase 4800).
+- Tunda Claude jarayoni to'xtab qoldi (iteratsiya 1 workflow tugallanmadi). 09:10 — foydalanuvchi so'rovi bilan loop/workflow to'xtatildi, ish oddiy usulda davom ettirildi.
+- 09:1x — A2 (versiyali migratsiyalar) tekshirildi: 102/102 test, eski baza toza yangilanadi. Commit ec6e938.
+- 09:3x — C1 Google bilan kirish (ID token tekshiruvi, akkaunt bog'lash, tugma). 107/107 test, frontend build OK. Commit df12f6c.
+- Sayt ishga tushirildi: backend :4000, frontend :5173; smoke E2E o'tdi. Eski baza zaxirada: backend/data/app.backup-20261202.db.
