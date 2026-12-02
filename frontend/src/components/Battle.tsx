@@ -34,6 +34,7 @@ import {
 } from "../api/battle";
 import { useUser } from "../state/auth";
 import { useActivity } from "../state/activity";
+import { scrollBehavior } from "../lib/motion";
 import { Alert, Avatar, Badge, Button, ProgressBar, cx, useToast } from "./ui";
 import "./Battle.css";
 
@@ -203,7 +204,7 @@ function BattleArena({
     if (!question) return;
     setAnnounce(`Savol ${question.index + 1} / ${battleRef.current.totalQuestions}: ${question.question}`);
     questionRef.current?.focus({ preventScroll: true });
-    questionRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    questionRef.current?.scrollIntoView({ block: "nearest", behavior: scrollBehavior() });
   }, [question]);
 
   // Ticker while the clock runs (also keeps ticking during the request so the bot chip can flip).
@@ -213,9 +214,8 @@ function BattleArena({
     return () => window.clearInterval(t);
   }, [question, round, error]);
 
-  useEffect(() => {
-    if (botAnswered && !round && question) setAnnounce(`${battleRef.current.bot.name} javob berdi`);
-  }, [botAnswered, round, question]);
+  // The bot's answer is not announced mid-question (it would interrupt reading the options);
+  // the round result below reports both answers in one polite message.
 
   const advance = useCallback(
     (b: BattleState) => {
@@ -372,7 +372,8 @@ function BattleArena({
         <div className="battle-timer__track" aria-hidden>
           <div className="battle-timer__fill" style={{ width: `${round ? 0 : timePct}%` }} />
         </div>
-        <span className="battle-timer__text tabular" role="timer" aria-label="Qolgan vaqt">
+        {/* role="timer" is not live: screen readers read it on demand instead of every second. */}
+        <span className="battle-timer__text tabular" role="timer" aria-live="off" aria-label="Qolgan vaqt">
           {Math.ceil(remainingMs / 1000)} s
         </span>
       </div>
@@ -400,9 +401,16 @@ function BattleArena({
                 {LETTERS[i] ?? i + 1}
               </span>
               <span className="battle-option__text">{opt}</span>
-              <span className="battle-option__hint" aria-hidden>
-                {i + 1}
-              </span>
+              {state === "correct" || state === "wrong" ? (
+                <span className="battle-option__verdict">
+                  {state === "correct" ? <Check size={16} aria-hidden /> : <X size={16} aria-hidden />}
+                  <span className="sr-only">{state === "correct" ? "to'g'ri" : "noto'g'ri"}</span>
+                </span>
+              ) : (
+                <span className="battle-option__hint" aria-hidden>
+                  {i + 1}
+                </span>
+              )}
             </button>
           );
         })}
@@ -457,7 +465,7 @@ function ResultView({
   const heroRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     heroRef.current?.focus({ preventScroll: true });
-    heroRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    heroRef.current?.scrollIntoView({ block: "nearest", behavior: scrollBehavior() });
   }, []);
   const Icon = result.outcome === "win" ? Trophy : result.outcome === "draw" ? Medal : Bot;
   const title =
@@ -777,6 +785,9 @@ export function Battle({
           >
             {cooldownLeft > 0 ? <span className="tabular">Kuting · {mmss(cooldownLeft)}</span> : "Battle'ni boshlash"}
           </Button>
+          <Link to={`/duel?topic=${topicId}`} className="c-btn c-btn--secondary c-btn--block">
+            <Swords size={16} aria-hidden /> Odam bilan duel
+          </Link>
         </div>
       )}
     </section>

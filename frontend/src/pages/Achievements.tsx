@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { formatUzDate } from "../lib/date";
 import {
   Award,
@@ -126,6 +127,34 @@ function PageSkeleton() {
   );
 }
 
+/** Nothing unlocked yet: point at the achievement that is closest to done. */
+function FirstGoal({ achievements }: { achievements: Achievement[] }) {
+  const ratio = (a: Achievement) => (a.progress && a.progress.target > 0 ? a.progress.current / a.progress.target : 0);
+  const next = [...achievements].sort((a, b) => ratio(b) - ratio(a) || a.reward - b.reward)[0];
+  if (!next) return null;
+  return (
+    <Card className="ach-first">
+      <EmptyState
+        icon={<Target size={24} />}
+        title="Hali yutuq ochilmagan — birinchisi yaqin!"
+        action={
+          <Link to="/courses" className="c-btn c-btn--primary">
+            Darsni boshlash
+          </Link>
+        }
+      >
+        Eng yaqin maqsad: <strong>{next.title}</strong> — {next.description}
+        {next.progress && next.progress.target > 1 && (
+          <span className="tabular">
+            {" "}
+            ({next.progress.current}/{next.progress.target})
+          </span>
+        )}
+      </EmptyState>
+    </Card>
+  );
+}
+
 export default function AchievementsPage() {
   const { data, error, loading, reload } = useApi<AchievementsResponse>("/achievements");
 
@@ -187,6 +216,8 @@ export default function AchievementsPage() {
           <span className="sr-only"> coin yutuqlardan</span>
         </Badge>
       </Card>
+
+      {unlockedCount === 0 && total > 0 && <FirstGoal achievements={achievements} />}
 
       {groups.length === 0 ? (
         <EmptyState icon={<Award size={28} />} title="Yutuqlar hali yo'q">

@@ -18,6 +18,8 @@ interface AuthState {
   register: (input: { username: string; email: string; password: string; displayName: string }) => Promise<void>;
   /** Sign in with a Google ID token from Google Identity Services. */
   loginWithGoogle: (credential: string) => Promise<void>;
+  /** Set a new password with an emailed reset token; signs the user in on success. */
+  resetPassword: (token: string, newPassword: string) => Promise<void>;
   logout: () => void;
   /** Merge fresh numbers (coins, rank) into the cached user. */
   patchUser: (patch: Partial<User>) => void;
@@ -133,11 +135,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [accept],
   );
 
-  const patchUser = useCallback((patch: Partial<User>) => setUser((u) => (u ? { ...u, ...patch } : u)), []);
+  const resetPassword = useCallback(
+    async (resetToken: string, newPassword: string) => {
+      accept(
+        await api<AuthResponse>("/auth/reset-password", { method: "POST", body: { token: resetToken, newPassword } }),
+      );
+    },
+    [accept],
+  );
+
+  const patchUser = useCallback(
+    (patch: Partial<User>) =>
+      setUser((u) => {
+        if (!u) return u;
+        const next = { ...u, ...patch };
+        // Earned coins raise the wallet by the same amount unless the patch sets the wallet itself.
+        if (patch.coins !== undefined && patch.balance === undefined && u.balance !== undefined) {
+          next.balance = u.balance + (patch.coins - u.coins);
+        }
+        return next;
+      }),
+    [],
+  );
 
   const value = useMemo(
-    () => ({ user, token, booting, bootError, retryBoot, login, register, loginWithGoogle, logout, patchUser }),
-    [user, token, booting, bootError, retryBoot, login, register, loginWithGoogle, logout, patchUser],
+    () => ({ user, token, booting, bootError, retryBoot, login, register, loginWithGoogle, resetPassword, logout, patchUser }),
+    [user, token, booting, bootError, retryBoot, login, register, loginWithGoogle, resetPassword, logout, patchUser],
   );
   return <AuthCtx.Provider value={value}>{children}</AuthCtx.Provider>;
 }

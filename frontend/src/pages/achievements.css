@@ -251,3 +251,7 @@
 @media (max-width: 420px) {
   .nb-trigger.c-btn--icon { --btn-h: 36px; }
 }
+
+/* Nothing unlocked yet */
+.ach-first .c-empty { padding: var(--space-6) var(--space-4); }
+.ach-first strong { color: var(--color-text); }

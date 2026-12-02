@@ -33,6 +33,25 @@ export interface GoogleIdentity {
 /** Verifies a Google ID token (signature, audience, expiry). Throws on an invalid token. */
 export type GoogleVerifier = (idToken: string) => Promise<GoogleIdentity>;
 
+export type LearningEventKind =
+  | "video_watched"
+  | "battle_finished"
+  | "battle_won"
+  | "message_sent"
+  | "active_minutes" // amount = minutes credited by this heartbeat
+  | "duel_finished"
+  | "duel_won"
+  | "mini_game_finished"
+  | "live_room_joined";
+
+export interface LearningEvent {
+  userId: number;
+  kind: LearningEventKind;
+  /** Defaults to 1. */
+  amount?: number;
+  courseId?: number;
+}
+
 /** Events published on ctx.bus (REST -> Socket.IO fan-out). */
 export interface BusEvents {
   "message:new": { channelId: number; message: unknown };
@@ -42,6 +61,11 @@ export interface BusEvents {
   "notification:new": { userId: number; notification: unknown };
   /** token_version was bumped (password change / logout-all): drop sockets with older tokens. */
   "session:revoked": { userId: number; tokenVersion: number };
+  /**
+   * Something a learner did, for daily quests / leagues. Emit AFTER the transaction that
+   * recorded it has committed (listeners open their own transactions). Never throw from it.
+   */
+  "learning:event": LearningEvent;
 }
 
 export interface MailMessage {

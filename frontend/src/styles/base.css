@@ -52,6 +52,22 @@ img, video, svg { display: block; max-width: 100%; }
 
 ::selection { background: var(--color-primary-soft); }
 
+/* Reduced motion safety net: token durations are already 0ms (tokens.css); this also stops
+   keyframe animations and smooth scrolling that use literal timings. The spinner keeps
+   turning slowly (its own rule) because it is the only signal that something is loading. */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *:not(.c-spinner),
+  *:not(.c-spinner)::before,
+  *:not(.c-spinner)::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+}
+
 .sr-only {
   position: absolute;
   width: 1px;

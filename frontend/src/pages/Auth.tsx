@@ -296,6 +296,12 @@ function AuthView({ mode }: { mode: Mode }) {
               )}
             </Field>
 
+            {isLogin && (
+              <Link to="/forgot-password" className="auth-forgot">
+                Parolni unutdingizmi?
+              </Link>
+            )}
+
             <Button type="submit" size="lg" block loading={busy}>
               {isLogin ? "Kirish" : "Ro'yxatdan o'tish"}
             </Button>

@@ -18,6 +18,8 @@ export interface User {
   coins: number;
   rank: RankInfo;
   createdAt: string;
+  /** Spendable coins (coins minus shop spending). `coins` is lifetime-earned and drives rank. */
+  balance?: number;
   /** "admin" can manage courses (/admin). Missing on older servers = "user". */
   role?: "user" | "admin";
 }

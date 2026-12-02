@@ -6,6 +6,7 @@ import { enrolledCoursesWithProgress } from "../../lib/progress.ts";
 import { getRank, type RankInfo } from "../../lib/ranks.ts";
 import { addDays, dayKey, dayStartMs, lastDays } from "../../lib/time.ts";
 import { onDailyGoalReached } from "../achievements/service.ts";
+import { applyStreakFreeze } from "../engagement/streak-freeze.ts";
 
 /** Coins for reaching the daily goal: base 10 + 2 per streak day, capped at 7 days. */
 export function dailyGoalReward(streak: number): number {
@@ -117,7 +118,7 @@ export function recordHeartbeat(ctx: AppContext, userId: number): HeartbeatResul
      ON CONFLICT (user_id, day) DO UPDATE SET active_seconds = active_seconds + excluded.active_seconds`,
   );
 
-  return tx(db, () => {
+  const result = tx(db, () => {
     const before = loadUser(db, userId);
 
     let credited = 0;
@@ -144,6 +145,8 @@ export function recordHeartbeat(ctx: AppContext, userId: number): HeartbeatResul
         justReachedGoal = true;
       }
     }
+    // Missed exactly yesterday? An owned streak freeze bridges it (after yesterday's claim).
+    applyStreakFreeze(ctx, userId, today);
     addActivity.run(userId, today, todayPart);
     const reward = claimGoal(today);
     if (reward > 0) {
@@ -168,6 +171,11 @@ export function recordHeartbeat(ctx: AppContext, userId: number): HeartbeatResul
       rank: getRank(after.coins),
     };
   });
+  // Quests: whole minutes of today's activity crossed by this heartbeat (after commit).
+  const todayCredited = Math.min(result.creditedSeconds, Math.floor((now.getTime() - dayStartMs(today)) / 1000));
+  const minutes = Math.floor(result.todaySeconds / 60) - Math.floor((result.todaySeconds - todayCredited) / 60);
+  if (minutes > 0) ctx.bus.emit("learning:event", { userId, kind: "active_minutes", amount: minutes });
+  return result;
 }
 
 // ---------------------------------------------------------------- weekly stats
@@ -195,8 +203,9 @@ export function weeklyStats(ctx: AppContext, userId: number): WeeklyStats {
     .all(userId, from, today) as Array<{ day: string; active_seconds: number }>;
   const coins = db
     .prepare(
+      // amount > 0: earned only (shop purchases are negative rows, see spendCoins)
       `SELECT day, SUM(amount) AS total FROM coin_transactions
-        WHERE user_id = ? AND day >= ? AND day <= ? GROUP BY day`,
+        WHERE user_id = ? AND amount > 0 AND day >= ? AND day <= ? GROUP BY day`,
     )
     .all(userId, from, today) as Array<{ day: string; total: number }>;
 

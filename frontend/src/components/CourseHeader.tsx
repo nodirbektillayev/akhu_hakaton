@@ -2,6 +2,7 @@ import { Link, NavLink, useLocation } from "react-router-dom";
 import { ArrowLeft, Award, MessagesSquare, PlayCircle } from "lucide-react";
 import type { CourseCard } from "../api/types";
 import { ProgressBar, Skeleton } from "./ui";
+import { LiveTab } from "./call/LiveTab";
 import "./CourseHeader.css";
 
 /** Shared header for /courses/:id (lessons) and /courses/:id/community. */
@@ -40,6 +41,7 @@ export function CourseHeader({ course }: { course: CourseCard | null }) {
             <NavLink to={`/courses/${course.id}/community`} className="c-tab">
               <MessagesSquare size={16} aria-hidden /> Hamjamiyat
             </NavLink>
+            <LiveTab courseId={course.id} />
             {course.enrolled && course.progressPercent === 100 && (
               <NavLink to={`/courses/${course.id}/certificate`} className="c-tab">
                 <Award size={16} aria-hidden /> Sertifikat

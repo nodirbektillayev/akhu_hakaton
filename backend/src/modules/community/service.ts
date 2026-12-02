@@ -251,6 +251,7 @@ export function createMessage(ctx: AppContext, user: AuthUser, input: CreateMess
   if (!message) throw new Error("inserted message not found");
   emit(ctx, "message:new", { channelId: input.channelId, message });
   onMessageCreated(ctx, user.id); // achievements: first message
+  ctx.bus.emit("learning:event", { userId: user.id, kind: "message_sent" }); // quests (not in a tx: already committed)
   return message;
 }
 

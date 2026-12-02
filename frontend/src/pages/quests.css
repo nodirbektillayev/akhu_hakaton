@@ -1,0 +1,78 @@
+/* Quests page (/quests) — prefix .qp- (shared pieces: components/engagement/engagement.css) */
+
+.qp { display: grid; gap: var(--space-6); min-width: 0; }
+.qp-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-3) var(--space-4); }
+.qp-head h1 { font-size: var(--text-2xl); margin-bottom: var(--space-1); }
+@media (min-width: 768px) { .qp-head h1 { font-size: var(--text-3xl); } }
+.qp-head p { max-width: 60ch; }
+.qp-head__stats { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.qp-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-full);
+  font-weight: var(--weight-semibold);
+}
+.qp-stat--coin { background: var(--color-coin-soft); color: var(--color-coin-ink); }
+.qp-stat--freeze { background: var(--rank-diamond-soft); color: var(--rank-diamond); }
+
+.qp-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); align-items: start; }
+.qp-main { display: grid; gap: var(--space-6); min-width: 0; }
+.qp-side { min-width: 0; }
+@media (min-width: 1080px) {
+  .qp-layout { grid-template-columns: minmax(0, 3fr) minmax(320px, 2fr); }
+  .qp-side { position: sticky; top: calc(var(--topbar-height) + var(--space-6)); }
+}
+
+.qp-daily { display: grid; gap: var(--space-4); }
+
+/* ---- Bonus chest ---- */
+.qp-chest {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  border: 1px dashed var(--color-border-strong);
+  background: var(--color-surface-2);
+}
+.qp-chest__icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-subtle);
+}
+.qp-chest__body { display: grid; gap: var(--space-1); min-width: 0; }
+.qp-chest__title { font-weight: var(--weight-semibold); }
+.qp-chest__text { font-size: var(--text-sm); color: var(--color-text-muted); }
+.qp-chest__coins {
+  font-weight: var(--weight-bold);
+  font-size: var(--text-lg);
+  color: var(--color-coin-ink);
+}
+.qp-chest__pips { display: flex; gap: var(--space-1); margin-top: var(--space-1); }
+.qp-pip { width: 24px; height: 6px; border-radius: var(--radius-full); background: var(--color-surface-3); }
+.qp-pip--on { background: var(--color-coin); }
+
+.qp-chest--ready { border-color: var(--color-coin); }
+.qp-chest--open { border-style: solid; border-color: var(--color-coin); background: var(--color-coin-soft); }
+.qp-chest--open .qp-chest__icon { background: var(--color-coin); color: var(--color-surface); }
+.qp-chest--burst .qp-chest__icon { animation: qp-chest-open 700ms var(--ease-spring); }
+@keyframes qp-chest-open {
+  0% { transform: scale(0.6) rotate(-12deg); }
+  60% { transform: scale(1.15) rotate(6deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .qp-chest--burst .qp-chest__icon { animation: none; }
+}
+@media (max-width: 479px) {
+  .qp-daily.c-card--pad { padding: var(--space-3); }
+  .qp-chest { grid-template-columns: auto minmax(0, 1fr); padding: var(--space-3); }
+  .qp-chest__coins { display: none; }
+}

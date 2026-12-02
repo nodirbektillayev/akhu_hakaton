@@ -347,7 +347,7 @@ Use for events that happen *to* the user (coins earned, goal reached), not for f
 ### 4.1 App shell
 
 - **≥ 768px:** sticky left sidebar (brand, nav links with active `primary-soft` pill, user card with RankBadge, "Chiqish") + sticky translucent top bar (daily goal ring + timer, StreakPill, CoinPill, theme toggle).
-- **< 768px:** sidebar hidden; mobile logo in the top bar; fixed **bottom nav** with 3 items (icon + label). Content gets extra bottom padding so nothing hides behind it; sticky/fixed page elements offset by `--bottom-nav-height`.
+- **< 768px:** sidebar hidden; mobile logo in the top bar; fixed **bottom nav** with the 5 NAV items flagged `mobile: true` (icon + label). Content gets extra bottom padding so nothing hides behind it; sticky/fixed page elements offset by `--bottom-nav-height`.
 - Content max width `--content-max`, centered.
 
 ### 4.2 Page layout
@@ -392,3 +392,42 @@ Split layout: brand panel (primary gradient, `--color-on-primary` text) + form c
 ### 4.8 Toasts & celebrations
 
 Goal reached → `streak` toast ("Kunlik maqsad bajarildi! 🔥 N kunlik streak", "+X coin"). Coins earned → `coin` toast. Errors from background actions → `danger` toast.
+
+### 4.9 Onboarding (first visit)
+
+`src/components/onboarding/Onboarding.tsx` — `useOnboarding(userId, hasEnrollments)` + `OnboardingCard` + `OnboardingLink`.
+
+- Opens automatically on the Dashboard only for users **with no enrollments** who haven't dismissed it. Dismissal is stored per user in `localStorage["bilim:onboarding:v1:<userId>"] = "dismissed"` (all storage access in `try/catch`; blocked storage just means the guide shows again).
+- 5 steps as a vertical timeline (`<ol>`; each step = icon tile + "N-qadam" eyebrow + `h3` + one sentence): Kursga yoziling → Video darsni ko'ring → Battle'da g'olib bo'ling (+ O'yinlar) → Coin va streak yig'ing (kunlik maqsad from `goalSeconds`, + Vazifalar) → Rangingizni oshiring (RankBadge ladder Bronza → Olmos, names always visible).
+- Actions: primary "Kurs tanlash" (only without enrollments) + "Tushunarli"; icon-only close (`aria-label="Qo'llanmani yopish"`).
+- Closed → a ghost "Qanday ishlaydi?" button under the greeting reopens it. Focus: reopening moves focus to the card's `h2` (`tabIndex=-1`); closing returns focus to "Qanday ishlaydi?".
+- Colors: tokens only (`--color-primary-soft` → `--color-surface` gradient, step tiles reuse primary / accent / streak / coin soft+ink pairs).
+
+### 4.10 Empty states in use
+
+Every empty state names what's missing **and** offers the next action:
+
+| Where | Title | Action |
+|---|---|---|
+| Dashboard · Mening kurslarim | Hali kursga yozilmagansiz | Kurslarni ko'rish |
+| Dashboard · Reyting | Reyting hali bo'sh | Kurslarni ko'rish |
+| Dashboard · Haftalik o'sish | Bu hafta hali faollik yo'q | (text: dars ko'ring / Battle o'ynang) |
+| Leaderboard (nobody) | Reyting hali bo'sh | Kurslarni ko'rish |
+| Leaderboard (only me) | Hozircha reytingda faqat siz bor | Kurslarga o'tish |
+| Community · empty channel | Hali xabar yo'q | Birinchi xabarni yozish (focuses the composer) |
+| Achievements · none unlocked | Hali yutuq ochilmagan — birinchisi yaqin! (+ closest achievement) | Darsni boshlash |
+
+---
+
+## 5. Accessibility rules
+
+1. **Skip link.** `AppShell` renders "Asosiy kontentga o'tish" as the first Tab stop (`.shell-skip`, hidden off-screen until focused). It focuses `<main id="main" tabIndex={-1}>` without changing the URL. Don't put focusable elements before it.
+2. **Visible focus everywhere.** Global `:focus-visible` = 2px `--color-focus` outline, offset 2px (≥ 3:1 on every surface in both themes). Never write `outline: none` without a `:focus-visible` replacement. Inputs use a 2px primary ring (border + 1px inset shadow) plus a soft halo. Programmatic focus targets (`tabIndex={-1}` headings, `<main>`) may drop the ring on `:focus` but keep it on `:focus-visible`.
+3. **Names for icon-only controls.** `Button iconOnly` and icon-only links always get `aria-label` (Yopish, Yuborish, Javob berish, Tahrirlash, O'chirish, Kanallarga qaytish, theme toggle, notifications with unread count). Icons inside labelled controls are `aria-hidden`.
+4. **Progress is exposed.** `ProgressBar` / `ProgressRing` render `role="progressbar"` with `aria-valuemin/max/now` and a required `label`; always pair with a visible number.
+5. **Form labels.** Every input has a `<label>` (visible via `Field`, or `.sr-only` + `htmlFor` where the design has none, e.g. the chat composer, whose label also says what it does: "Xabar yozing" / "…ga javob yozing" / "Xabarni tahrirlash"). Placeholder is never the label.
+6. **Live regions are quiet.** Use one polite `.sr-only` region per widget and announce *events*, not ticks. Battle announces the question when it appears and the round result once; the countdown is `role="timer" aria-live="off"` (read on demand, never every second); the bot's answer isn't announced mid-question. Chat history is `role="log" aria-live="off"`; new messages go through the announce region.
+7. **Keyboard parity.** Everything clickable is a `<button>`/`<a>`. Battle: options are buttons (Tab + Enter/Space), plus `1–4` shortcuts (`aria-keyshortcuts`, ignored while typing in a field); focus moves to the question heading on each new question and to the result on finish.
+8. **Color is never the only signal.** Ranks show their name; growth badges show ▲/▼ + sr-only text; Battle's picked answer shows a ✓/✗ glyph + sr-only "to'g'ri/noto'g'ri" next to the green/red state; streak days have an `aria-label` per day.
+9. **Reduced motion.** Duration tokens collapse to 0ms; `base.css` adds a `prefers-reduced-motion` safety net (all animations/transitions ≈ 0, `animation-iteration-count: 1`, except the spinner which slows down). In JS use `scrollBehavior()` from `src/lib/motion.ts` for `scrollIntoView` instead of hard-coding `"smooth"`. Decorative motion (confetti, dots, chart grow) is also turned off explicitly in page CSS.
+10. **Contrast.** New colors are tokens only. Text uses `--color-text`, `-muted`, `-subtle` (all ≥ 4.5:1 on bg/surface/surface-2 and on `--color-primary-soft`) or the `-ink` variant of a soft background; `--color-coin` / `--color-streak` are for icons and fills only.

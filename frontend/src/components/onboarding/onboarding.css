@@ -1,0 +1,96 @@
+/* First-visit guide (dashboard) — prefix .onb- */
+
+.onb {
+  display: grid;
+  gap: var(--space-5);
+  padding: var(--space-5);
+  background: linear-gradient(160deg, var(--color-primary-soft), var(--color-surface) 55%);
+  border-color: color-mix(in srgb, var(--color-primary) 25%, var(--color-border));
+  animation: onb-in var(--duration-slow) var(--ease-out);
+}
+@keyframes onb-in { from { opacity: 0; transform: translateY(8px); } }
+
+.onb__head { display: flex; align-items: flex-start; gap: var(--space-3); }
+.onb__badge {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-md);
+  color: var(--color-on-brand);
+  background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+  box-shadow: var(--shadow-md);
+}
+.onb__intro { flex: 1; min-width: 0; display: grid; gap: var(--space-1); }
+.onb__title { font-size: var(--text-xl); }
+.onb__title:focus { outline: none; }
+.onb__title:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; }
+.onb__close { flex: none; margin: calc(-1 * var(--space-1)) calc(-1 * var(--space-1)) 0 0; }
+
+/* Steps: vertical timeline with a connector between the icon tiles. */
+.onb__steps { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-4); }
+.onb-step {
+  --step-color: var(--color-primary);
+  --step-soft: var(--color-primary-soft);
+  position: relative;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: start;
+}
+.onb-step:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 19px;
+  top: 44px;
+  bottom: calc(-1 * var(--space-4) + var(--space-1));
+  border-left: 2px dashed var(--color-border-strong);
+}
+.onb-step--battle { --step-color: var(--color-accent); }
+.onb-step--streak { --step-color: var(--color-streak); --step-soft: var(--color-streak-soft); }
+.onb-step--rank { --step-color: var(--color-coin-ink); --step-soft: var(--color-coin-soft); }
+.onb-step__icon {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-md);
+  background: var(--step-soft);
+  color: var(--step-color);
+  border: 1px solid color-mix(in srgb, var(--step-color) 20%, transparent);
+}
+.onb-step__body { display: grid; gap: 2px; min-width: 0; padding-top: 1px; }
+.onb-step__num {
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text-subtle);
+}
+.onb-step__title { font-size: var(--text-md); font-weight: var(--weight-semibold); }
+.onb-step__text { font-size: var(--text-sm); color: var(--color-text-muted); }
+.onb-step__text strong { color: var(--color-text); }
+
+/* Rank ladder Bronza → Olmos (each badge carries its name: color is never the only signal). */
+.onb-ranks {
+  list-style: none;
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+}
+.onb-ranks__item { display: inline-flex; align-items: center; gap: var(--space-1); }
+.onb-ranks__arrow { color: var(--color-text-subtle); flex: none; }
+
+.onb__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.onb__actions .c-btn:hover { text-decoration: none; }
+
+/* "Qanday ishlaydi?" trigger in the greeting. */
+.onb-link { justify-self: start; margin-left: calc(-1 * var(--space-3)); }
+
+@media (prefers-reduced-motion: reduce) {
+  .onb { animation: none; }
+}

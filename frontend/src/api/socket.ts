@@ -1,6 +1,20 @@
 import { io, type Socket } from "socket.io-client";
 import { ApiError, tokenStore } from "./client";
 import type { ChatMessage } from "./types";
+import type {
+  ChallengeUpdate,
+  DuelChallengeResult,
+  DuelFinished,
+  DuelInvite,
+  DuelMatch,
+  DuelQuestion,
+  DuelQueueResult,
+  DuelRespondResult,
+  DuelRoundResult,
+  DuelSnapshot,
+  OpponentStatus,
+} from "./duel";
+import type { CallEndedReason, CallJoinAck, CallMediaState, CallParticipant, CallSignalData } from "./calls";
 
 /* Socket.IO contract of the community module (backend: src/modules/community/socket.ts). */
 
@@ -25,6 +39,24 @@ export interface ServerToClientEvents {
   /** Server dropped this socket after a password change / logout-all; reconnect with the current token. */
   "auth:revoked": () => void;
   "notification:new": (notification: unknown) => void;
+  /* Live PvP duel (backend: src/modules/duel/socket.ts) */
+  "duel:matched": (match: DuelMatch) => void;
+  "duel:question": (question: DuelQuestion) => void;
+  "duel:answered": (payload: { matchId: string; round: number; userId: number }) => void;
+  "duel:round_result": (result: DuelRoundResult) => void;
+  "duel:finished": (result: DuelFinished) => void;
+  "duel:opponent_status": (payload: OpponentStatus) => void;
+  "duel:bot_offer": (payload: { topicId: number }) => void;
+  "duel:queue_expired": (payload: { topicId: number; reason: "timeout" | "error" }) => void;
+  "duel:invite": (invite: DuelInvite) => void;
+  "duel:challenge_update": (update: ChallengeUpdate) => void;
+  /* Live rooms (backend: src/modules/calls/socket.ts). */
+  "call:participant-joined": (participant: CallParticipant) => void;
+  "call:participant-left": (payload: { socketId: string; userId: number }) => void;
+  "call:state": (participant: CallParticipant) => void;
+  "call:signal": (payload: { from: string; data: CallSignalData }) => void;
+  /** This socket was removed from its room (same user joined elsewhere / no longer enrolled). */
+  "call:ended": (payload: { reason: CallEndedReason }) => void;
 }
 
 export interface ClientToServerEvents {
@@ -35,6 +67,24 @@ export interface ClientToServerEvents {
     ack: (res: Ack<{ message: ChatMessage }>) => void,
   ) => void;
   typing: (payload: { channelId: number }, ack: (res: Ack) => void) => void;
+  /* Live PvP duel */
+  "duel:hello": (payload: Record<string, never>, ack: (res: Ack<DuelSnapshot>) => void) => void;
+  "duel:queue": (payload: { topicId: number }, ack: (res: Ack<DuelQueueResult>) => void) => void;
+  "duel:cancel": (payload: Record<string, never>, ack: (res: Ack<{ left: boolean; withdrawn: boolean }>) => void) => void;
+  "duel:challenge": (payload: { topicId: number; userId: number }, ack: (res: Ack<DuelChallengeResult>) => void) => void;
+  "duel:respond": (payload: { challengeId: string; accept: boolean }, ack: (res: Ack<DuelRespondResult>) => void) => void;
+  "duel:answer": (
+    payload: { matchId: string; round: number; choice: number },
+    ack: (res: Ack<{ accepted: true; round: number }>) => void,
+  ) => void;
+  "duel:forfeit": (payload: { matchId: string }, ack: (res: Ack<{ forfeited: true }>) => void) => void;
+  "call:join": (
+    payload: { courseId: number; audio?: boolean; video?: boolean },
+    ack: (res: Ack<CallJoinAck>) => void,
+  ) => void;
+  "call:leave": (ack?: (res: Ack<{ left: number | null }>) => void) => void;
+  "call:signal": (payload: { to: string; data: CallSignalData }, ack?: (res: Ack) => void) => void;
+  "call:state": (payload: CallMediaState, ack?: (res: Ack<{ participant: CallParticipant }>) => void) => void;
 }
 
 export type ChatSocket = Socket<ServerToClientEvents, ClientToServerEvents>;

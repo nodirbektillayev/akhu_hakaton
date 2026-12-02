@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { Link, NavLink, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Lock, MessagesSquare, Pencil, Reply, Send, Trash2, WifiOff, X } from "lucide-react";
 import { api, ApiError, errorMessage } from "../api/client";
@@ -9,6 +9,7 @@ import { CourseHeader } from "../components/CourseHeader";
 import { dayKey, formatDay, formatFull, formatListTime, formatTime, Linkified, nameColor, oneLine } from "../components/chat/text";
 import { Alert, Avatar, Button, ConfirmDialog, cx, EmptyState, Skeleton, Textarea, useToast } from "../components/ui";
 import { useAuth, useUser } from "../state/auth";
+import { scrollBehavior } from "../lib/motion";
 import "./community.css";
 
 const MAX_LEN = 2000;
@@ -342,6 +343,7 @@ function ChatView({
 
   const logRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const inputId = useId();
   const nearBottom = useRef(true);
   const prepend = useRef<{ height: number; top: number } | null>(null);
   const lastId = useRef<number | null>(null);
@@ -726,8 +728,16 @@ function ChatView({
         )}
         {!loading && !loadError && messages.length === 0 && (
           <div className="cm-chat__empty">
-            <EmptyState icon={<MessagesSquare size={28} />} title="Hali xabar yo'q">
-              Birinchi bo'lib yozing!
+            <EmptyState
+              icon={<MessagesSquare size={28} />}
+              title="Hali xabar yo'q"
+              action={
+                <Button variant="soft" size="sm" icon={<Pencil size={14} aria-hidden />} onClick={() => inputRef.current?.focus()}>
+                  Birinchi xabarni yozish
+                </Button>
+              }
+            >
+              Salom bering, savol bering yoki darsdagi fikringiz bilan bo'lishing.
             </EmptyState>
           </div>
         )}
@@ -752,7 +762,7 @@ function ChatView({
                     <button
                       type="button"
                       className="cm-quote"
-                      onClick={() => document.getElementById(`msg-${m.replyTo?.id}`)?.scrollIntoView({ block: "center", behavior: "smooth" })}
+                      onClick={() => document.getElementById(`msg-${m.replyTo?.id}`)?.scrollIntoView({ block: "center", behavior: scrollBehavior() })}
                     >
                       <span className="cm-quote__author">{m.replyTo.author.displayName}</span>
                       <span className="cm-quote__text">{m.replyTo.deleted || m.replyTo.body === null ? "Xabar o'chirildi" : oneLine(m.replyTo.body)}</span>
@@ -817,14 +827,17 @@ function ChatView({
           </div>
         )}
         <div className="cm-composer__row">
+          <label htmlFor={inputId} className="sr-only">
+            {editing ? "Xabarni tahrirlash" : reply ? `${reply.author.displayName}ga javob yozing` : "Xabar yozing"}
+          </label>
           <Textarea
             ref={inputRef}
+            id={inputId}
             className="cm-input"
             rows={1}
             value={text}
             maxLength={MAX_LEN}
             placeholder="Xabar yozing…"
-            aria-label="Xabar"
             onChange={(e) => onChange(e.target.value)}
             onKeyDown={onKeyDown}
           />

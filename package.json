@@ -7,6 +7,11 @@
     "dev:backend": "npm --prefix backend run dev",
     "dev:frontend": "npm --prefix frontend run dev",
     "test": "npm --prefix backend test",
-    "build": "npm --prefix frontend run build"
+    "typecheck": "npm --prefix backend run typecheck && npm --prefix frontend run typecheck",
+    "build": "npm --prefix frontend run build",
+    "start": "npm --prefix backend start",
+    "ci": "npm run typecheck && npm test && npm run build",
+    "docker:build": "docker build -t bilim .",
+    "docker:up": "docker compose up -d --build"
   }
 }

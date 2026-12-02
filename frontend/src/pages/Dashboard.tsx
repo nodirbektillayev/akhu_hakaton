@@ -20,6 +20,8 @@ import {
 } from "../components/ui";
 import { useUser } from "../state/auth";
 import { formatClock, useActivity } from "../state/activity";
+import { OnboardingCard, OnboardingLink, useOnboarding } from "../components/onboarding/Onboarding";
+import { DailyQuestsCard } from "../components/engagement/DailyQuestsCard";
 import "./dashboard.css";
 
 /* ------------------------------------------------------------------ dates */
@@ -93,6 +95,14 @@ function DashboardView({
     return { ...data.weeklyStats, days };
   }, [data.weeklyStats, todaySeconds]);
 
+  const onboarding = useOnboarding(user.id, data.enrolledCourses.length > 0);
+  const onboardingLinkRef = useRef<HTMLButtonElement>(null);
+  const dismissOnboarding = () => {
+    onboarding.dismiss();
+    // Keep keyboard users in place: the guide's close button disappears, its reopen link takes focus.
+    window.setTimeout(() => onboardingLinkRef.current?.focus(), 0);
+  };
+
   const remaining = Math.max(0, goalSeconds - todaySeconds);
   const subline = goalReached
     ? `Bugungi maqsad bajarildi! ${streakCurrent} kunlik streak — ertaga ham qaytib keling.`
@@ -120,9 +130,22 @@ function DashboardView({
             {goalReached && <CheckCircle2 size={16} aria-hidden />}
             {subline}
           </p>
+          {!onboarding.open && (
+            <OnboardingLink ref={onboardingLinkRef} onClick={onboarding.show} />
+          )}
         </header>
 
+        {onboarding.open && (
+          <OnboardingCard
+            goalMinutes={Math.round(goalSeconds / 60)}
+            hasEnrollments={data.enrolledCourses.length > 0}
+            focusOnMount={onboarding.requested}
+            onDismiss={dismissOnboarding}
+          />
+        )}
+
         <ContinueCard courses={data.enrolledCourses} />
+        <DailyQuestsCard />
 
         <section className="dash-stats" aria-label="Ko'rsatkichlar">
           <StatTile
@@ -312,8 +335,16 @@ function TopFive({ top, me, myId }: { top: LeaderboardEntry[]; me: Dashboard["le
         }
       />
       {top.length === 0 ? (
-        <EmptyState icon={<Trophy size={24} />} title="Reyting hali bo'sh">
-          Birinchi bo'lib coin yig'ing!
+        <EmptyState
+          icon={<Trophy size={24} />}
+          title="Reyting hali bo'sh"
+          action={
+            <Link to="/courses" className="c-btn c-btn--soft c-btn--sm">
+              Kurslarni ko'rish
+            </Link>
+          }
+        >
+          Dars ko'ring va Battle'da g'olib bo'ling — birinchi coinlar sizni shu yerga olib chiqadi.
         </EmptyState>
       ) : (
         <>

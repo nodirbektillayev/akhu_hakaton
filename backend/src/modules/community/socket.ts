@@ -5,6 +5,7 @@ import { HttpError, badRequest, forbidden } from "../../lib/errors.ts";
 import { isEnrolled } from "../../lib/progress.ts";
 import { verifyTokenWithExp, type AuthUser } from "../../middleware/auth.ts";
 import { assertChatRate } from "./limits.ts";
+import { SOCKET_EXTENSIONS } from "../realtime/extensions.ts";
 import { assertChannelAccess, createMessage, getChannel, messageBodySchema } from "./service.ts";
 
 const channelRef = z.object({ channelId: z.number().int().positive() });
@@ -157,6 +158,7 @@ export function attachCommunitySocket(io: Server, ctx: AppContext): () => void {
     ["session:revoked", safe(onRevoked)],
   ] as const;
   for (const [event, fn] of listeners) ctx.bus.on(event, fn as (p: unknown) => void);
+  const extensionCleanups = SOCKET_EXTENSIONS.map((ext) => ext.attach?.(io, ctx));
 
   io.on("connection", (socket) => {
     const user = socket.data.user as AuthUser;
@@ -169,6 +171,13 @@ export function attachCommunitySocket(io: Server, ctx: AppContext): () => void {
     }
     mine.add(socket.id);
     void socket.join(userRoom(user.id));
+    for (const ext of SOCKET_EXTENSIONS) {
+      try {
+        ext.onConnection(io, socket, ctx);
+      } catch (err) {
+        console.error(`[socket:${ext.name}]`, err);
+      }
+    }
     socket.on("disconnect", () => {
       const set = socketsByUser.get(user.id);
       set?.delete(socket.id);
@@ -217,5 +226,6 @@ export function attachCommunitySocket(io: Server, ctx: AppContext): () => void {
 
   return () => {
     for (const [event, fn] of listeners) ctx.bus.off(event, fn as (p: unknown) => void);
+    for (const cleanup of extensionCleanups) cleanup?.();
   };
 }

@@ -1,4 +1,5 @@
 import type { Db } from "../../db/index.ts";
+import { isAdmin } from "../admin/roles.ts";
 
 export interface CourseCard {
   id: number;
@@ -38,11 +39,12 @@ interface CourseRow {
   students: number;
   enrolled_at: string | null;
   completed: number;
+  published: number;
 }
 
 // `?` #1 and #2 are both the current user id.
 const COURSE_CARD_SQL = `
-  SELECT c.id, c.slug, c.title, c.description, c.level, c.cover_url, e.enrolled_at,
+  SELECT c.id, c.slug, c.title, c.description, c.level, c.cover_url, c.published, e.enrolled_at,
          (SELECT COUNT(*) FROM topics t WHERE t.course_id = c.id) AS topic_count,
          (SELECT COALESCE(SUM(t.duration_sec), 0) FROM topics t WHERE t.course_id = c.id) AS total_duration,
          (SELECT COUNT(*) FROM enrollments e2 WHERE e2.course_id = c.id) AS students,
@@ -74,10 +76,14 @@ function toCard(r: CourseRow): CourseCard {
   };
 }
 
-/** All courses (by id) plus the user's enrolled ones (most recently enrolled first). */
+/**
+ * All courses (by id) plus the user's enrolled ones (most recently enrolled first).
+ * Unpublished courses are left out of `all` unless the user is an admin.
+ */
 export function listCourses(db: Db, userId: number): { enrolled: CourseCard[]; all: CourseCard[] } {
   const rows = db.prepare(`${COURSE_CARD_SQL} ORDER BY c.id`).all(userId, userId) as unknown as CourseRow[];
-  const all = rows.map(toCard);
+  const admin = isAdmin(db, userId);
+  const all = rows.filter((r) => admin || r.published === 1).map(toCard);
   const enrolled = rows
     .filter((r) => r.enrolled_at !== null)
     .sort((a, b) => (b.enrolled_at! < a.enrolled_at! ? -1 : b.enrolled_at! > a.enrolled_at! ? 1 : b.id - a.id))
@@ -85,15 +91,29 @@ export function listCourses(db: Db, userId: number): { enrolled: CourseCard[]; a
   return { enrolled, all };
 }
 
+/** null when missing, or unpublished and the user is neither enrolled nor an admin. */
 export function getCourseCard(db: Db, userId: number, courseId: number): CourseCard | null {
   const row = db.prepare(`${COURSE_CARD_SQL} WHERE c.id = ?`).get(userId, userId, courseId) as unknown as
     | CourseRow
     | undefined;
-  return row ? toCard(row) : null;
+  if (!row) return null;
+  if (row.published !== 1 && row.enrolled_at === null && !isAdmin(db, userId)) return null;
+  return toCard(row);
 }
 
 export function courseExists(db: Db, courseId: number): boolean {
   return Boolean(db.prepare("SELECT 1 FROM courses WHERE id = ?").get(courseId));
+}
+
+/** New enrollments only into published courses (admins may enroll anywhere, e.g. to preview). */
+export function courseEnrollable(db: Db, userId: number, courseId: number): boolean {
+  const row = db.prepare("SELECT published FROM courses WHERE id = ?").get(courseId) as
+    | { published: number }
+    | undefined;
+  if (!row) return false;
+  if (row.published === 1 || isAdmin(db, userId)) return true;
+  // Already enrolled (before it was unpublished): re-posting stays an idempotent 200.
+  return Boolean(db.prepare("SELECT 1 FROM enrollments WHERE user_id = ? AND course_id = ?").get(userId, courseId));
 }
 
 /**

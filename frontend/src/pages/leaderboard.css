@@ -205,3 +205,6 @@
 .lb-podium--skeleton { padding-bottom: var(--space-4); }
 .lb-skel-col { display: grid; justify-items: center; gap: var(--space-2); }
 .lb-skel-list { display: grid; gap: var(--space-2); }
+
+/* Only the current user on the board: encourage instead of an empty-looking podium. */
+.lb-alone .c-empty { padding: var(--space-6) var(--space-4); }

@@ -4,6 +4,9 @@ import { MIGRATION_004_SQL } from "./migrations/004_achievements.ts";
 import { MIGRATION_005_SQL } from "./migrations/005_certificates.ts";
 import { MIGRATION_007_SQL } from "./migrations/007_password_reset.ts";
 import { MIGRATION_008_SQL } from "./migrations/008_admin.ts";
+import { MIGRATION_009_SQL } from "./migrations/009_engagement.ts";
+import { MIGRATION_010_SQL } from "./migrations/010_mini_games.ts";
+import { MIGRATION_011_SQL } from "./migrations/011_duels.ts";
 
 /**
  * Versioned schema migrations, applied in order by runMigrations() at openDb().
@@ -208,4 +211,7 @@ export const MIGRATIONS: readonly Migration[] = [
   },
   { version: 7, name: "password_reset", up: MIGRATION_007_SQL },
   { version: 8, name: "admin", up: MIGRATION_008_SQL },
+  { version: 9, name: "engagement", up: MIGRATION_009_SQL },
+  { version: 10, name: "mini_games", up: MIGRATION_010_SQL },
+  { version: 11, name: "duels", up: MIGRATION_011_SQL },
 ];

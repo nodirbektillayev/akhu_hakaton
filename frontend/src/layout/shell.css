@@ -127,3 +127,23 @@
   .shell-topbar { gap: var(--space-2); padding: 0 var(--space-3); }
   .shell-topbar__right { gap: var(--space-1); }
 }
+
+/* ---- Skip link: first Tab stop, hidden until focused ---- */
+.shell-skip {
+  position: fixed;
+  z-index: var(--z-toast);
+  top: var(--space-2);
+  left: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-weight: var(--weight-semibold);
+  box-shadow: var(--shadow-lg);
+  transform: translateY(calc(-100% - var(--space-4)));
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+.shell-skip:focus,
+.shell-skip:focus-visible { transform: none; text-decoration: none; outline: 2px solid var(--color-focus); outline-offset: 2px; }
+/* <main> takes programmatic focus from the skip link; no ring around the whole page. */
+.shell-content:focus { outline: none; }

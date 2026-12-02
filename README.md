@@ -47,7 +47,12 @@ Brauzerda http://localhost:5173 ni oching, ro'yxatdan o'ting va "Kurslar" bo'lim
 | `JWT_SECRET` | Production'da majburiy (≥ 32 belgi, tasodifiy) |
 | `DB_PATH` | SQLite fayli (standart `./data/app.db`) |
 | `CORS_ORIGINS` | Frontend manzillari, vergul bilan |
-| `TRUST_PROXY` | Reverse proxy ortida bo'lsa hop soni (masalan `1`) |
+| `APP_URL` | Saytning ommaviy manzili, masalan `https://bilim.example.uz` (email havolalari, CSP). Bo'sh = `CORS_ORIGINS`dagi birinchisi |
+| `TRUST_PROXY` | Reverse proxy (nginx, Caddy, Render...) ortida bo'lsa ishonchli hop soni, odatda `1`. Proxysiz yoqmang |
+| `SERVE_STATIC` | `1` = backend `frontend/dist`ni o'zi tarqatadi, `0` = yo'q, bo'sh = production'da dist bo'lsa avtomatik |
+| `STATIC_DIR` | Build qilingan frontend papkasi (standart `../frontend/dist`) |
+| `LOG_FORMAT` | `json` (production standarti), `pretty` (development), `silent` (test) |
+| `SHUTDOWN_TIMEOUT_MS` | To'xtatishda tugallanmagan so'rovlarni kutish (standart 10000) |
 | `GOOGLE_CLIENT_ID` | "Google bilan kirish" uchun OAuth Web client ID (bo'lmasa faqat email/parol) |
 | `ANTHROPIC_API_KEY` | AI savollar uchun (bo'lmasa zaxira savollar) |
 | `DAILY_GOAL_SECONDS` | Kunlik maqsad (standart 900 = 15 daqiqa) |
@@ -60,6 +65,44 @@ Brauzerda http://localhost:5173 ni oching, ro'yxatdan o'ting va "Kurslar" bo'lim
 
 Kirish sahifasida "Google bilan kirish" tugmasi paydo bo'ladi. Shu email bilan oldin ro'yxatdan o'tgan bo'lsangiz, Google akkaunt o'sha hisobga bog'lanadi; Gmail + parol bilan kirish ham ishlayveradi.
 
+## Production
+
+Production'da bitta Node jarayoni API, Socket.IO va build qilingan SPA'ni bitta portda (4000) beradi:
+`/assets/*` bir yillik immutable kesh bilan, `index.html` `no-cache` bilan, boshqa sahifalar (`/courses`, ...) SPA fallback orqali.
+
+```bash
+npm run install:all
+npm run build                               # frontend/dist
+cp backend/.env.example backend/.env        # NODE_ENV=production, JWT_SECRET, APP_URL, CORS_ORIGINS
+npm start                                   # = cd backend && node src/server.ts  ->  http://localhost:4000
+```
+
+`backend/.env` uchun minimal production sozlamalari:
+
+```env
+NODE_ENV=production
+JWT_SECRET=<node -e "console.log(require('crypto').randomBytes(48).toString('hex'))">
+APP_URL=https://bilim.example.uz
+CORS_ORIGINS=https://bilim.example.uz
+TRUST_PROXY=1            # faqat nginx/Caddy kabi reverse proxy ortida
+DB_PATH=/var/lib/bilim/app.db
+```
+
+TLS'ni reverse proxy (nginx, Caddy) bajaradi; WebSocket uchun `/socket.io/` da `Upgrade`/`Connection` sarlavhalarini o'tkazing.
+Health, loglar, zaxira nusxa va to'xtatish: [docs/OPERATIONS.md](docs/OPERATIONS.md).
+
+### Docker
+
+```bash
+cp backend/.env.example backend/.env        # JWT_SECRET, APP_URL, CORS_ORIGINS ni to'ldiring
+docker compose up -d --build                # http://localhost:4000
+docker compose logs -f bilim                # JSON loglar
+```
+
+Image ko'p bosqichli: frontend build → `node:24-slim` runtime (root bo'lmagan `node` foydalanuvchi).
+SQLite bazasi `/app/data` volume'ida (`bilim-data`), `HEALTHCHECK` `/api/health/ready` ni tekshiradi.
+`docker-compose.yml` `NODE_ENV=production`, `DB_PATH=/app/data/app.db` va `SERVE_STATIC=1` ni `.env` ustidan o'rnatadi.
+
 ## Tekshirish
 
 ```bash
@@ -71,4 +114,5 @@ npm run build                              # frontend production build
 ## Hujjatlar
 
 - [PLAN.md](PLAN.md) — talablar va qoidalar
+- [docs/OPERATIONS.md](docs/OPERATIONS.md) — health endpointlar, loglar, zaxira nusxa, to'xtatish
 - [frontend/DESIGN_SYSTEM.md](frontend/DESIGN_SYSTEM.md) — tokenlar, komponentlar, patternlar

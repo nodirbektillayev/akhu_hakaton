@@ -157,3 +157,57 @@
 }
 .auth-divider::before,
 .auth-divider::after { content: ""; flex: 1; height: 1px; background: var(--color-border); }
+
+/* ---- Forgot / reset password (single card, no brand panel) ---- */
+.auth--simple { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+.auth--simple .auth-main { place-items: center; }
+.auth-simple__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  justify-self: start;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  letter-spacing: -0.02em;
+  color: var(--color-text);
+  text-decoration: none;
+}
+.auth-simple__brand .auth-logo {
+  width: 36px;
+  height: 36px;
+  color: var(--color-on-primary);
+  background: var(--color-primary);
+  box-shadow: none;
+}
+.auth-back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-weight: var(--weight-semibold);
+}
+.auth-result { display: grid; justify-items: center; gap: var(--space-3); text-align: center; }
+.auth-result h1 { font-size: var(--text-2xl); }
+.auth-result h1:focus { outline: none; }
+.auth-result__icon {
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-full);
+}
+.auth-result__icon--success { background: var(--color-success-soft); color: var(--color-success-ink); }
+.auth-result__icon--danger { background: var(--color-danger-soft); color: var(--color-danger-ink); }
+.auth-result__email {
+  max-width: 100%;
+  font-weight: var(--weight-semibold);
+  overflow-wrap: anywhere;
+}
+@media (max-width: 899px) {
+  .auth--simple .auth-main { place-items: start center; padding-top: var(--space-10); }
+}
+.auth-forgot {
+  justify-self: end;
+  margin-top: calc(-1 * var(--space-2));
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}

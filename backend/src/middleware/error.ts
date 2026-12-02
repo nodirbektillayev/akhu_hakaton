@@ -1,5 +1,6 @@
 import type { ErrorRequestHandler, RequestHandler } from "express";
 import { HttpError } from "../lib/errors.ts";
+import { loggerFrom } from "../lib/logger.ts";
 
 export const notFoundHandler: RequestHandler = (_req, res) => {
   res.status(404).json({ error: { code: "NOT_FOUND", message: "Endpoint topilmadi" } });
@@ -13,7 +14,7 @@ function clientErrorStatus(err: unknown): number | null {
   return typeof raw === "number" && Number.isInteger(raw) && raw >= 400 && raw <= 499 ? raw : null;
 }
 
-export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
+export const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
   if (err instanceof HttpError) {
     res.status(err.status).json({
       error: { code: err.code, message: err.message, ...(err.details ? { details: err.details } : {}) },
@@ -29,7 +30,15 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
     });
     return;
   }
-  console.error(err);
-  // Never leak internals to the client.
-  res.status(500).json({ error: { code: "INTERNAL", message: "Serverda xatolik" } });
+  loggerFrom(req.app.locals).error("unhandled error", {
+    reqId: req.id,
+    method: req.method,
+    path: req.originalUrl.split("?")[0],
+    ...(req.user ? { userId: req.user.id } : {}),
+    err,
+  });
+  // Never leak internals to the client; the request id lets support find the log line.
+  res.status(500).json({
+    error: { code: "INTERNAL", message: "Serverda xatolik", ...(req.id ? { requestId: req.id } : {}) },
+  });
 };

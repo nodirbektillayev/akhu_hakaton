@@ -5,6 +5,7 @@ import { isEnrolled } from "../../lib/progress.ts";
 import { currentUser, requireAuth } from "../../middleware/auth.ts";
 import { idParam, parse } from "../../middleware/validate.ts";
 import {
+  courseEnrollable,
   courseExists,
   enroll,
   getCourseCard,
@@ -43,7 +44,7 @@ export function createCoursesRouter(ctx: AppContext): Router {
   router.post("/:courseId/enroll", auth, (req, res) => {
     const { id: userId } = currentUser(req);
     const courseId = parse(idParam, req.params.courseId);
-    if (!courseExists(ctx.db, courseId)) throw notFound(COURSE_NOT_FOUND);
+    if (!courseEnrollable(ctx.db, userId, courseId)) throw notFound(COURSE_NOT_FOUND);
     const created = enroll(ctx.db, userId, courseId, ctx.now());
     res.status(created ? 201 : 200).json({ course: getCourseCard(ctx.db, userId, courseId) });
   });

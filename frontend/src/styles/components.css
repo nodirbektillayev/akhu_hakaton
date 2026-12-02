@@ -188,7 +188,9 @@
 textarea.c-input { height: auto; min-height: 44px; padding: var(--space-3); resize: none; line-height: var(--leading-snug); }
 .c-input::placeholder { color: var(--color-text-subtle); }
 .c-input:hover { border-color: var(--color-text-subtle); }
-.c-input:focus { outline: none; border-color: var(--color-primary); box-shadow: 0 0 0 3px var(--color-primary-soft); }
+/* 2px primary ring (1px border + 1px inset shadow) keeps the focus change >= 3:1 against the
+   resting border; the soft halo outside is decoration only. */
+.c-input:focus { outline: none; border-color: var(--color-primary); box-shadow: 0 0 0 1px var(--color-primary), 0 0 0 4px var(--color-primary-soft); }
 .c-input[aria-invalid="true"] { border-color: var(--color-danger); }
 
 /* ---------- Tabs ---------- */

@@ -22,9 +22,12 @@ const APP_TABLES = [
   "coin_transactions",
   "courses",
   "daily_activity",
+  "duels",
   "enrollments",
+  "game_sessions",
   "messages",
   "notifications",
+  "password_resets",
   "quiz_attempts",
   "quizzes",
   "topic_progress",
@@ -32,6 +35,14 @@ const APP_TABLES = [
   "topics",
   "user_achievements",
   "users",
+  // engagement (009)
+  "league_awards",
+  "league_weeks",
+  "quest_chests",
+  "shop_purchases",
+  "streak_freeze_uses",
+  "user_items",
+  "user_quests",
 ];
 
 function tables(db: Db): string[] {

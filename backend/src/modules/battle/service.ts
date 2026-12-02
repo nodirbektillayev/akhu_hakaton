@@ -163,9 +163,12 @@ export function createBattleService(ctx: AppContext, opts: { rng?: Rng } = {}) {
     if (!view || elapsedMs < requiredMs) {
       throw videoTooEarly(Math.max(1, Math.ceil((requiredMs - elapsedMs) / 1000)));
     }
-    db.prepare(
+    const watched = db.prepare(
       "UPDATE topic_views SET video_watched_at = ? WHERE user_id = ? AND topic_id = ? AND video_watched_at IS NULL",
     ).run(now.toISOString(), userId, topicId);
+    if (Number(watched.changes) === 1) {
+      ctx.bus.emit("learning:event", { userId, kind: "video_watched", courseId: topic.course_id }); // quests
+    }
     return { videoWatched: true };
   }
 
@@ -490,7 +493,13 @@ export function createBattleService(ctx: AppContext, opts: { rng?: Rng } = {}) {
       return r;
     });
 
-    return { round, battle: getState(userId, battleId) };
+    const battle = getState(userId, battleId);
+    // This answer finished the battle (answering a finished battle throws above): quests, after commit.
+    if (battle.status === "finished") {
+      ctx.bus.emit("learning:event", { userId, kind: "battle_finished" });
+      if (battle.result?.outcome === "win") ctx.bus.emit("learning:event", { userId, kind: "battle_won" });
+    }
+    return { round, battle };
   }
 
   return { markWatched, start, getState, answer };

@@ -1,0 +1,26 @@
+# Single-container deployment: API + Socket.IO + SPA on :4000, SQLite on a named volume.
+#   cp backend/.env.example backend/.env   # set JWT_SECRET, APP_URL, CORS_ORIGINS, ...
+#   docker compose up -d --build
+services:
+  bilim:
+    build: .
+    image: bilim:latest
+    restart: unless-stopped
+    env_file:
+      - backend/.env
+    # These override backend/.env (which may hold development values like DB_PATH=./data/app.db).
+    environment:
+      NODE_ENV: production
+      PORT: "4000"
+      DB_PATH: /app/data/app.db
+      SERVE_STATIC: "1"
+      STATIC_DIR: /app/frontend/dist
+    ports:
+      - "4000:4000"
+    volumes:
+      - bilim-data:/app/data
+    # Graceful shutdown waits up to 10s for in-flight requests; give it a little more.
+    stop_grace_period: 15s
+
+volumes:
+  bilim-data:

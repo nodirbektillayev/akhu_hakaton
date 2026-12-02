@@ -1,4 +1,4 @@
-import { StrictMode } from "react";
+import { StrictMode, Suspense, lazy } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import "./styles/tokens.css";
@@ -17,11 +17,17 @@ import CommunityPage from "./pages/Community";
 import LeaderboardPage from "./pages/Leaderboard";
 import ProfilePage from "./pages/Profile";
 import AchievementsPage from "./pages/Achievements";
-import CertificatePage from "./pages/Certificate";
-import CertificateVerifyPage from "./pages/CertificateVerify";
-import ForgotPasswordPage from "./pages/ForgotPassword";
-import ResetPasswordPage from "./pages/ResetPassword";
-import AdminPage from "./pages/Admin";
+
+// Less-visited pages load on demand to keep the first bundle small.
+const CertificatePage = lazy(() => import("./pages/Certificate"));
+const CertificateVerifyPage = lazy(() => import("./pages/CertificateVerify"));
+const ForgotPasswordPage = lazy(() => import("./pages/ForgotPassword"));
+const ResetPasswordPage = lazy(() => import("./pages/ResetPassword"));
+const AdminPage = lazy(() => import("./pages/Admin"));
+const GamesPage = lazy(() => import("./pages/Games"));
+const DuelPage = lazy(() => import("./pages/Duel"));
+const QuestsPage = lazy(() => import("./pages/Quests"));
+const LiveRoomPage = lazy(() => import("./pages/LiveRoom"));
 
 /** Shown when a stored token could not be checked because the server is unreachable. */
 function OfflineScreen() {
@@ -67,6 +73,13 @@ function Protected() {
 
 function App() {
   return (
+    <Suspense
+      fallback={
+        <div style={{ minHeight: "60dvh", display: "grid", placeItems: "center" }}>
+          <Spinner />
+        </div>
+      }
+    >
     <Routes>
       <Route path="/login" element={<AuthPage />} />
       <Route path="/register" element={<AuthPage />} />
@@ -89,9 +102,18 @@ function App() {
         <Route path="courses/:courseId/certificate" element={<CertificatePage />} />
         {/* Admin only; the page itself checks user.role and the API enforces it. */}
         <Route path="admin/*" element={<AdminPage />} />
+        {/* Games hub (/games), memory (/games/memory), speed round (/games/speed) */}
+        <Route path="games/*" element={<GamesPage />} />
+        {/* Live PvP duel: /duel?topic=<id> or /duel?course=<id> */}
+        <Route path="duel" element={<DuelPage />} />
+        {/* Daily quests, coin shop, weekly league */}
+        <Route path="quests" element={<QuestsPage />} />
+        {/* Live video/voice room of a course */}
+        <Route path="courses/:courseId/live" element={<LiveRoomPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>
+    </Suspense>
   );
 }
 

@@ -1,5 +1,12 @@
 import "dotenv/config";
 import { randomBytes } from "node:crypto";
+import { existsSync } from "node:fs";
+import { join, resolve } from "node:path";
+
+/** frontend/dist relative to this file (backend/src/config.ts), independent of the working directory. */
+export const DEFAULT_STATIC_DIR = resolve(import.meta.dirname, "../../frontend/dist");
+
+export type LogFormat = "json" | "pretty" | "silent";
 
 /** The JWT_SECRET value that used to ship in .env.example: never valid in production. */
 export const EXAMPLE_JWT_SECRET = "change-me-to-a-long-random-string-at-least-32-chars";
@@ -27,6 +34,18 @@ export interface Config {
   };
   /** Public URL of the web app (APP_URL), used to build links in emails. No trailing slash. */
   publicUrl: string;
+  /**
+   * Serve the built SPA (STATIC_DIR) from this process. SERVE_STATIC=1 forces it on (startup fails
+   * if index.html is missing), SERVE_STATIC=0 forces it off; unset = on in production when the
+   * build exists. Dev keeps using Vite on :5173.
+   */
+  serveStatic: boolean;
+  /** Absolute path of the built frontend (STATIC_DIR, default ../frontend/dist). */
+  staticDir: string;
+  /** LOG_FORMAT: json (production default), pretty (development default), silent (test default; errors still printed). */
+  logFormat: LogFormat;
+  /** How long graceful shutdown waits for in-flight requests before forcing connections closed. */
+  shutdownTimeoutMs: number;
   gamification: {
     dailyGoalSeconds: number;
     /** Max seconds credited for one heartbeat gap. */
@@ -49,9 +68,33 @@ export function parseTrustProxy(raw: string | undefined): false | number {
   throw new Error(`TRUST_PROXY must be a number of proxy hops (e.g. 1) or empty, got "${raw}"`);
 }
 
+/** SERVE_STATIC: "1"/"true"/"yes" -> true, "0"/"false"/"no" -> false, unset/"" -> null (auto). */
+export function parseBoolFlag(name: string, raw: string | undefined): boolean | null {
+  const value = (raw ?? "").trim().toLowerCase();
+  if (value === "") return null;
+  if (["1", "true", "yes", "on"].includes(value)) return true;
+  if (["0", "false", "no", "off"].includes(value)) return false;
+  throw new Error(`${name} must be 1/0 (or true/false), got "${raw}"`);
+}
+
+function parseLogFormat(raw: string | undefined, env: Config["env"]): LogFormat {
+  const value = (raw ?? "").trim().toLowerCase();
+  if (value === "json" || value === "pretty" || value === "silent") return value;
+  if (value !== "") throw new Error(`LOG_FORMAT must be json, pretty or silent, got "${raw}"`);
+  return env === "production" ? "json" : env === "test" ? "silent" : "pretty";
+}
+
 /** True for secrets that are obviously placeholders copied from docs/examples. */
 export function isPlaceholderSecret(secret: string): boolean {
   return secret === EXAMPLE_JWT_SECRET || secret.toLowerCase().includes("change-me");
+}
+
+function staticConfig(env: Config["env"]): Pick<Config, "serveStatic" | "staticDir"> {
+  const rawDir = process.env.STATIC_DIR?.trim();
+  const staticDir = rawDir ? resolve(rawDir) : DEFAULT_STATIC_DIR;
+  const flag = parseBoolFlag("SERVE_STATIC", process.env.SERVE_STATIC);
+  const serveStatic = flag ?? (env === "production" && existsSync(join(staticDir, "index.html")));
+  return { serveStatic, staticDir };
 }
 
 export function loadConfig(overrides: Partial<Config> = {}): Config {
@@ -93,6 +136,9 @@ export function loadConfig(overrides: Partial<Config> = {}): Config {
     google: {
       clientId: process.env.GOOGLE_CLIENT_ID?.trim() || null,
     },
+    ...staticConfig(env),
+    logFormat: parseLogFormat(process.env.LOG_FORMAT, env),
+    shutdownTimeoutMs: int(process.env.SHUTDOWN_TIMEOUT_MS, 10_000),
     gamification: {
       dailyGoalSeconds: int(process.env.DAILY_GOAL_SECONDS, 900),
       heartbeatMaxCreditSeconds: 60,

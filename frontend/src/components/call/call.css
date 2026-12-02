@@ -1,0 +1,42 @@
+/* Live room tab + badge in the course header. Tokens only. */
+.live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0 var(--space-2);
+  height: 20px;
+  border-radius: var(--radius-full);
+  background: var(--color-success-soft);
+  color: var(--color-success-ink);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+}
+.live-badge__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--color-success);
+  animation: live-pulse 1.6s ease-in-out infinite;
+}
+@keyframes live-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .live-badge__dot { animation: none; }
+}
+
+/* Four course tabs don't fit 360px: let the strip scroll instead of overflowing the page. */
+.course-header:has(.live-tab) { grid-template-columns: minmax(0, 1fr); }
+.c-tabs:has(.live-tab) {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.c-tabs:has(.live-tab) > .c-tab { flex: none; white-space: nowrap; }
+@media (max-width: 520px) {
+  .live-badge__text,
+  .live-tab__long { display: none; }
+}

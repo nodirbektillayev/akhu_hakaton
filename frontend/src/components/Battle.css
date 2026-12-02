@@ -296,6 +296,10 @@
 .battle-option[data-state="correct"] .battle-option__key { background: var(--color-success-ink); color: var(--color-on-primary); }
 .battle-option[data-state="wrong"] { border-color: var(--color-danger); background: var(--color-danger-soft); }
 .battle-option[data-state="wrong"] .battle-option__key { background: var(--color-danger); color: var(--color-on-primary); }
+/* Verdict glyph next to the picked answer: the state is never conveyed by color alone. */
+.battle-option__verdict { flex: none; display: inline-flex; }
+.battle-option[data-state="correct"] .battle-option__verdict { color: var(--color-success-ink); }
+.battle-option[data-state="wrong"] .battle-option__verdict { color: var(--color-danger-ink); }
 
 /* ---------- Round result ---------- */
 .battle-round {

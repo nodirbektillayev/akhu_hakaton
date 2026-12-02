@@ -4,10 +4,19 @@ import { rateLimit } from "express-rate-limit";
 import { z } from "zod";
 import type { AppContext } from "../../context.ts";
 import { HttpError, conflict, unauthorized } from "../../lib/errors.ts";
+import { rateLimited, sharedLimiter } from "../../lib/rate-limit.ts";
 import { getRank } from "../../lib/ranks.ts";
 import { currentUser, requireAuth, signToken } from "../../middleware/auth.ts";
 import { parse } from "../../middleware/validate.ts";
 import { upsertGoogleUser } from "./google.ts";
+import {
+  FORGOT_PASSWORD_MESSAGE,
+  RESET_LIMITS,
+  forgotPasswordSchema,
+  requestPasswordReset,
+  resetPassword,
+  resetPasswordSchema,
+} from "./password-reset.ts";
 
 const googleSchema = z.object({ credential: z.string().min(20).max(4096) });
 
@@ -57,6 +66,10 @@ interface UserRow {
   current_streak: number;
   longest_streak: number;
   created_at: string;
+  /** Added by migration 008; "user" | "admin". */
+  role?: string;
+  /** Added by migration 009: coins spent in the shop. `coins` stays lifetime-earned (rank). */
+  coins_spent?: number;
 }
 
 /** Lower-cased, trimmed login (username or email) used as the per-account limiter key. */
@@ -72,8 +85,11 @@ export function publicUser(row: Omit<UserRow, "password_hash">) {
     email: row.email,
     displayName: row.display_name,
     coins: row.coins,
+    /** Spendable wallet balance (lifetime coins minus shop spending). */
+    balance: row.coins - (row.coins_spent ?? 0),
     rank: getRank(row.coins),
     createdAt: row.created_at,
+    role: row.role === "admin" ? ("admin" as const) : ("user" as const),
   };
 }
 
@@ -162,6 +178,28 @@ export function createAuthRouter(ctx: AppContext): Router {
     const id = upsertGoogleUser(ctx, identity);
     const row = ctx.db.prepare("SELECT * FROM users WHERE id = ?").get(id) as unknown as UserRow;
     res.json({ token: signToken(ctx, id), user: publicUser(row) });
+  });
+
+  /** Always the same 200 answer, whether or not the email has an account. */
+  router.post("/forgot-password", (req, res) => {
+    if (!sharedLimiter(ctx, "reset:forgot-ip", RESET_LIMITS.forgotIp).tryHit(req.ip ?? "unknown")) {
+      throw rateLimited("Juda ko'p urinish, 15 daqiqadan keyin qayta urining");
+    }
+    const { email } = parse(forgotPasswordSchema, req.body);
+    if (!sharedLimiter(ctx, "reset:forgot-email", RESET_LIMITS.forgotEmail).tryHit(email)) {
+      throw rateLimited("Bu email uchun juda ko'p so'rov yuborildi, keyinroq qayta urining");
+    }
+    requestPasswordReset(ctx, email);
+    res.json({ ok: true, message: FORGOT_PASSWORD_MESSAGE });
+  });
+
+  /** Set a new password with an emailed token; signs the user in like /login. */
+  router.post("/reset-password", async (req, res) => {
+    if (!sharedLimiter(ctx, "reset:reset-ip", RESET_LIMITS.resetIp).tryHit(req.ip ?? "unknown")) {
+      throw rateLimited("Juda ko'p urinish, 15 daqiqadan keyin qayta urining");
+    }
+    const input = parse(resetPasswordSchema, req.body);
+    res.json(await resetPassword(ctx, input));
   });
 
   router.get("/me", requireAuth(ctx), (req, res) => {

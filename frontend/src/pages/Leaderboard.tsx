@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Check, Coins, Crown, RefreshCw, Trophy } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Check, Coins, Crown, RefreshCw, Swords, Trophy } from "lucide-react";
 import type { Leaderboard, LeaderboardEntry, RankDef, RankInfo } from "../api/types";
 import { useApi } from "../api/useApi";
 import {
@@ -17,6 +18,7 @@ import {
   cx,
 } from "../components/ui";
 import { useUser } from "../state/auth";
+import { scrollBehavior } from "../lib/motion";
 import "./leaderboard.css";
 
 const fmt = (n: number) => Math.round(n).toLocaleString("uz-UZ");
@@ -113,7 +115,15 @@ function BoardView({ data, myId, myName }: { data: Leaderboard; myId: number; my
   if (data.entries.length === 0) {
     return (
       <Card>
-        <EmptyState icon={<Trophy size={24} />} title="Reyting hali bo'sh">
+        <EmptyState
+          icon={<Trophy size={24} />}
+          title="Reyting hali bo'sh"
+          action={
+            <Link to="/courses" className="c-btn c-btn--primary">
+              Kurslarni ko'rish
+            </Link>
+          }
+        >
           Dars ko'ring va Battle o'ynang — birinchi coinlar sizni shu yerga olib chiqadi.
         </EmptyState>
       </Card>
@@ -128,14 +138,30 @@ function BoardView({ data, myId, myName }: { data: Leaderboard; myId: number; my
   const scrollToMe = () => {
     const el = meRef.current;
     if (!el) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+    el.scrollIntoView({ behavior: scrollBehavior(), block: "center" });
     el.focus({ preventScroll: true });
   };
 
   return (
     <>
       <Podium entries={podium} myId={myId} setMeRef={setMeRef} />
+
+      {data.entries.length === 1 && inList && (
+        <Card className="lb-alone">
+          <EmptyState
+            icon={<Swords size={24} />}
+            title="Hozircha reytingda faqat siz bor"
+            action={
+              <Link to="/courses" className="c-btn c-btn--soft c-btn--sm">
+                Kurslarga o'tish
+              </Link>
+            }
+          >
+            Boshqa o'quvchilar coin yig'ishi bilan shu yerda paydo bo'ladi. Ungacha o'rnini mustahkamlang: har bir
+            Battle g'alabasi coin olib keladi.
+          </EmptyState>
+        </Card>
+      )}
 
       {rest.length > 0 && (
         <Card pad={false} className="lb-list-card">
