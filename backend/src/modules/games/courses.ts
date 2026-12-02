@@ -37,3 +37,18 @@ export function watchedTopics(ctx: AppContext, userId: number, courseId: number)
     )
     .all(userId, courseId) as Array<{ id: number; title: string }>;
 }
+
+/**
+ * Topics of the course whose battle the user has passed (topic_progress.completed_at), in order.
+ * The speed round draws on the battle's question pool and reveals right/wrong instantly, so it is
+ * limited to passed topics: otherwise it would teach the battle's answers before the battle.
+ */
+export function passedTopics(ctx: AppContext, userId: number, courseId: number) {
+  return ctx.db
+    .prepare(
+      `SELECT t.id, t.title FROM topic_progress p JOIN topics t ON t.id = p.topic_id
+        WHERE p.user_id = ? AND t.course_id = ? AND p.completed_at IS NOT NULL
+        ORDER BY t.position`,
+    )
+    .all(userId, courseId) as Array<{ id: number; title: string }>;
+}

@@ -20,6 +20,13 @@ hakaton/
 | Community | Har bir kurs ichida Telegramga o'xshash chat: kanallar, real-time xabarlar, reply, tahrirlash, o'chirish, "yozmoqda…" |
 | Streak va coin | Platformada faol bo'lgan vaqtni server hisoblaydi; kunlik maqsad (15 daqiqa) bajarilsa coin + streak beriladi |
 | Reyting | Coin bo'yicha leaderboard, podium, ranglar jadvali |
+| Jonli xona | Har bir kurs ichida 6 kishigacha video/ovozli qo'ng'iroq (kamera, mikrofon, ekran ulashish; WebRTC peer-to-peer) |
+| O'yinlar | **Duel** — kursdosh bilan jonli bellashuv (navbat yoki chaqiruv); **Xotira** — atama va ta'rifni juftlash; **Tezkor savollar** — 60 soniyada iloji boricha ko'p javob; haftalik o'yin reytingi |
+| Vazifalar | Har kuni 3 ta vazifa + bonus sandiq, do'kon (streak muzlatgich, avatar ramkalari), haftalik liga (top-3 nishon) |
+| Yutuqlar | 14 ta yutuq coin mukofoti bilan, bildirishnomalar (qo'ng'iroqcha, real-time) |
+| Profil | Ism, parolni o'zgartirish, barcha qurilmalardan chiqish, statistika; parolni email orqali tiklash |
+| Sertifikat | Kurs 100% tugaganda, ommaviy tekshirish havolasi (`/verify/:code`) |
+| Admin | Kurs/dars boshqaruvi, nashr qilish, YouTube playlist'dan import, statistika (`npm run make-admin -- <username>`) |
 
 Kurs: **AI Agents for Beginners** (Microsoft YouTube playlisti, 1 soatlik to'liq video chiqarib tashlangan, 14 ta qisqa dars, inglizcha tavsif va savollar).
 

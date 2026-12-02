@@ -44,13 +44,24 @@ async function learner(s: Setup, open: number[] = [0, 1]): Promise<User> {
 }
 
 /** Mark a topic's video watched directly (the watch flow itself is covered by battle.test.ts). */
-function markWatched(s: Setup, userId: number, topicIndex: number) {
+function markWatchedOnly(s: Setup, userId: number, topicIndex: number) {
   s.env.ctx.db
     .prepare(
       `INSERT INTO topic_views (user_id, topic_id, first_opened_at, video_watched_at) VALUES (?, ?, ?, ?)
        ON CONFLICT (user_id, topic_id) DO UPDATE SET video_watched_at = excluded.video_watched_at`,
     )
     .run(userId, s.topicIds[topicIndex], s.env.clock.now.toISOString(), s.env.clock.now.toISOString());
+}
+
+/** Video watched and battle passed: the speed round only uses passed topics. */
+function markWatched(s: Setup, userId: number, topicIndex: number) {
+  markWatchedOnly(s, userId, topicIndex);
+  s.env.ctx.db
+    .prepare(
+      `INSERT INTO topic_progress (user_id, topic_id, best_score, completed_at) VALUES (?, ?, 100, ?)
+       ON CONFLICT (user_id, topic_id) DO UPDATE SET completed_at = excluded.completed_at`,
+    )
+    .run(userId, s.topicIds[topicIndex], s.env.clock.now.toISOString());
 }
 
 function coins(env: TestEnv, userId: number) {
@@ -355,7 +366,16 @@ test("speed start: needs a watched topic; questions never carry answers", async 
     .set(auth(user.token))
     .send({ courseId: s.courseId });
   assert.equal(blocked.status, 409);
-  assert.equal(blocked.body.error.code, "NO_WATCHED_TOPICS");
+  assert.equal(blocked.body.error.code, "NO_PASSED_TOPICS");
+
+  // Watching is not enough: the speed round reveals right/wrong, so only passed topics count.
+  markWatchedOnly(s, user.id, 0);
+  const stillBlocked = await request(s.env.app)
+    .post("/api/games/speed/start")
+    .set(auth(user.token))
+    .send({ courseId: s.courseId });
+  assert.equal(stillBlocked.status, 409);
+  assert.equal(stillBlocked.body.error.code, "NO_PASSED_TOPICS");
 
   markWatched(s, user.id, 0);
   const session = await startSpeed(s, user.token);
@@ -466,12 +486,9 @@ test("speed: a round not finished within its window expires without coins", asyn
 test("speed: finish pays coins; review shows correct answers only for completed topics", async () => {
   const s = setup();
   const user = await learner(s, [0]);
+  // Topic 1 completed (battle won), topic 2 only watched: only topic 1 feeds the round.
   markWatched(s, user.id, 0);
-  markWatched(s, user.id, 1);
-  // Topic 1 completed (battle won), topic 2 not yet.
-  s.env.ctx.db
-    .prepare("INSERT INTO topic_progress (user_id, topic_id, best_score, completed_at) VALUES (?, ?, 100, ?)")
-    .run(user.id, s.topicIds[0], s.env.clock.now.toISOString());
+  markWatchedOnly(s, user.id, 1);
   const events: LearningEvent[] = [];
   s.env.ctx.bus.on("learning:event", (e: LearningEvent) => events.push(e));
 
@@ -501,7 +518,8 @@ test("speed: finish pays coins; review shows correct answers only for completed 
   for (const [k, item] of result.review.entries()) {
     const q = stored.questions[k * 4 + 3];
     assert.equal(item.topicId, q.topicId);
-    assert.equal(item.correctIndex, q.topicId === s.topicIds[0] ? q.correctIndex : null);
+    assert.equal(q.topicId, s.topicIds[0]);
+    assert.equal(item.correctIndex, q.correctIndex);
   }
   assert.equal(coins(s.env, user.id), 2);
   assert.deepEqual(events, [{ userId: user.id, kind: "mini_game_finished", courseId: s.courseId }]);
@@ -582,6 +600,7 @@ test("summary: per-course readiness and per-game stats", async () => {
       id: s.courseId,
       title: "AI Agents for Beginners",
       watchedTopics: 1,
+      passedTopics: 1,
       memoryPairs: 5,
       memoryAvailable: true,
       memoryReady: true,
@@ -627,4 +646,17 @@ test("weekly leaderboard: best score per user this Tashkent week + me", async ()
   assert.deepEqual(speed.body.entries, []);
   await request(s.env.app).get("/api/games/leaderboard?game=chess").set(auth(a.token)).expect(400);
   await request(s.env.app).get("/api/games/leaderboard?game=memory&period=year").set(auth(a.token)).expect(400);
+});
+
+test("speed: an empty start -> finish does not count as a played game (no quest farming)", async () => {
+  const s = setup();
+  const user = await learner(s, [0]);
+  markWatched(s, user.id, 0);
+  const events: LearningEvent[] = [];
+  s.env.ctx.bus.on("learning:event", (e: LearningEvent) => events.push(e));
+  for (let i = 0; i < 3; i++) {
+    const session = await startSpeed(s, user.token);
+    await request(s.env.app).post(`/api/games/speed/${session.id}/finish`).set(auth(user.token)).expect(200);
+  }
+  assert.deepEqual(events, []);
 });

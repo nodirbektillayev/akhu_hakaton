@@ -22,7 +22,7 @@ export function createDuelRouter(ctx: AppContext): Router {
   });
 
   /**
-   * Topics of the user's enrolled courses for the duel lobby: `ready` = video watched (the
+   * Topics of the user's enrolled courses for the duel lobby: `ready` = battle passed (the
    * same gate the queue enforces), with live queue counts. Optional ?course=<id> filter.
    */
   router.get("/duels/topics", auth, (req, res) => {
@@ -32,11 +32,11 @@ export function createDuelRouter(ctx: AppContext): Router {
     const rows = db
       .prepare(
         `SELECT t.id, t.title, t.position, c.id AS course_id, c.title AS course_title,
-                (tv.video_watched_at IS NOT NULL) AS ready
+                (tp.completed_at IS NOT NULL) AS ready
            FROM enrollments e
            JOIN courses c ON c.id = e.course_id
            JOIN topics t ON t.course_id = c.id
-           LEFT JOIN topic_views tv ON tv.user_id = e.user_id AND tv.topic_id = t.id
+           LEFT JOIN topic_progress tp ON tp.user_id = e.user_id AND tp.topic_id = t.id
           WHERE e.user_id = ? AND (? IS NULL OR c.id = ?)
           ORDER BY e.enrolled_at, c.id, t.position, t.id`,
       )
@@ -81,8 +81,8 @@ export function createDuelRouter(ctx: AppContext): Router {
   });
 
   /**
-   * Classmates (same course) the current user may challenge on this topic: `ready` = watched
-   * the topic video, `online` = has the duel screen open, `busy` = in a duel right now.
+   * Classmates (same course) the current user may challenge on this topic: `ready` = passed
+   * the topic's battle, `online` = has the duel screen open, `busy` = in a duel right now.
    */
   router.get("/topics/:topicId/duels/opponents", auth, (req, res) => {
     const { id: userId } = currentUser(req);
@@ -95,10 +95,10 @@ export function createDuelRouter(ctx: AppContext): Router {
     const engine = getDuelEngine(ctx);
     const rows = db
       .prepare(
-        `SELECT u.id, u.display_name, u.coins, (tv.video_watched_at IS NOT NULL) AS ready
+        `SELECT u.id, u.display_name, u.coins, (tp.completed_at IS NOT NULL) AS ready
            FROM enrollments e
            JOIN users u ON u.id = e.user_id
-           LEFT JOIN topic_views tv ON tv.user_id = u.id AND tv.topic_id = ?
+           LEFT JOIN topic_progress tp ON tp.user_id = u.id AND tp.topic_id = ?
           WHERE e.course_id = ? AND u.id <> ?
           ORDER BY u.display_name COLLATE NOCASE
           LIMIT 200`,

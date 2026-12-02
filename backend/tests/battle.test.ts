@@ -739,3 +739,17 @@ test("battle requires enrollment", async () => {
     .send({ difficulty: "easy" })
     .expect(403);
 });
+
+test("watched gate: a topic without a duration still needs 3 minutes of watching", async () => {
+  const s = setup();
+  s.env.ctx.db.prepare("UPDATE topics SET duration_sec = 0 WHERE id = ?").run(s.topicId);
+  const user = await registerUser(s.env);
+  await request(s.env.app).post(`/api/courses/${s.courseId}/enroll`).set(auth(user.token)).expect(201);
+  await request(s.env.app).get(`/api/courses/${s.courseId}/topics/${s.topicId}`).set(auth(user.token)).expect(200);
+  const early = await request(s.env.app).post(`/api/topics/${s.topicId}/watched`).set(auth(user.token));
+  assert.notEqual(early.status, 200);
+  advance(s.env, 179);
+  assert.notEqual((await request(s.env.app).post(`/api/topics/${s.topicId}/watched`).set(auth(user.token))).status, 200);
+  advance(s.env, 1);
+  await request(s.env.app).post(`/api/topics/${s.topicId}/watched`).set(auth(user.token)).expect(200);
+});

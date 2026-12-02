@@ -307,23 +307,27 @@ export function createDuelEngine(ctx: AppContext) {
     return { id: row.id, displayName: row.display_name, rank: { key: rank.key, name: rank.name } };
   }
 
-  function hasWatched(userId: number, topicId: number): boolean {
+  /**
+   * Duels reveal each round's correct answer, and they share the battle's question pool, so a
+   * duel is only open on topics whose battle the player has already passed.
+   */
+  function hasPassed(userId: number, topicId: number): boolean {
     const row = db
-      .prepare("SELECT video_watched_at FROM topic_views WHERE user_id = ? AND topic_id = ?")
-      .get(userId, topicId) as { video_watched_at: string | null } | undefined;
-    return Boolean(row?.video_watched_at);
+      .prepare("SELECT completed_at FROM topic_progress WHERE user_id = ? AND topic_id = ?")
+      .get(userId, topicId) as { completed_at: string | null } | undefined;
+    return Boolean(row?.completed_at);
   }
 
-  /** Same gate as the battle: enrolled in the topic's course and its video watched. */
+  /** Enrolled in the topic's course and its battle passed (see hasPassed). */
   function requireEligible(userId: number, topic: TopicRow, who: "self" | "opponent"): void {
     if (!isEnrolled(db, userId, topic.course_id)) {
       throw forbidden(who === "self" ? "Avval kursga yoziling" : "Bu foydalanuvchi kursingizda emas");
     }
-    if (!hasWatched(userId, topic.id)) {
+    if (!hasPassed(userId, topic.id)) {
       throw new HttpError(
         403,
-        who === "self" ? "VIDEO_NOT_WATCHED" : "OPPONENT_NOT_READY",
-        who === "self" ? "Duel uchun avval mavzu videosini ko'ring" : "Raqib bu mavzu videosini hali ko'rmagan",
+        who === "self" ? "TOPIC_NOT_PASSED" : "OPPONENT_NOT_READY",
+        who === "self" ? "Duel uchun avval shu mavzu battle'idan o'ting" : "Raqib bu mavzu battle'idan hali o'tmagan",
       );
     }
   }

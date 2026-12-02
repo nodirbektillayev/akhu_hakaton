@@ -66,6 +66,8 @@ export interface BusEvents {
    * recorded it has committed (listeners open their own transactions). Never throw from it.
    */
   "learning:event": LearningEvent;
+  /** A learner left a course (unenrolled): drop their live-room seats etc. */
+  "enrollment:ended": { userId: number; courseId: number };
 }
 
 export interface MailMessage {

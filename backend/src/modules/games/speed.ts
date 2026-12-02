@@ -18,10 +18,12 @@ import {
   type SessionRow,
   type SessionStatus,
 } from "./common.ts";
-import { requireCourse, watchedTopics } from "./courses.ts";
+import { passedTopics, requireCourse } from "./courses.ts";
 
 /** Length of a round, timed by the server from the start. */
 export const SPEED_DURATION_MS = 60_000;
+/** A round counts as "played" (daily quests) only with at least this many answers. */
+export const SPEED_MIN_ANSWERS_TO_COUNT = 5;
 /** Network slack: answers up to this much after the deadline still count. */
 export const SPEED_GRACE_MS = 2_000;
 /**
@@ -238,9 +240,9 @@ export function createSpeedGame(ctx: AppContext) {
 
   async function start(userId: number, courseId: number): Promise<SpeedView> {
     requireCourse(ctx, userId, courseId);
-    const topics = watchedTopics(ctx, userId, courseId);
+    const topics = passedTopics(ctx, userId, courseId);
     if (topics.length === 0) {
-      throw new HttpError(409, "NO_WATCHED_TOPICS", "Tezkor savollar uchun avval kamida bitta mavzu videosini ko'ring");
+      throw new HttpError(409, "NO_PASSED_TOPICS", "Tezkor savollar uchun avval kamida bitta mavzu battle'idan o'ting");
     }
     const pool: Array<GeneratedQuestion & { topicId: number; topicTitle: string }> = [];
     for (const t of topics) {
@@ -384,10 +386,11 @@ export function createSpeedGame(ctx: AppContext) {
       if (loaded.kind === "expired") return { kind: "expired" as const };
       if (loaded.kind === "finished") return { kind: "already" as const };
       finalize(loaded.row, loaded.state, now);
-      return { kind: "finished" as const, courseId: loaded.row.course_id };
+      return { kind: "finished" as const, courseId: loaded.row.course_id, answered: loaded.state.answers.length };
     });
     if (out.kind === "expired") throw sessionExpired();
-    if (out.kind === "finished") emitFinished(ctx, userId, out.courseId);
+    // An empty start->finish must not count as "played" for daily quests (quest-coin farming).
+    if (out.kind === "finished" && out.answered >= SPEED_MIN_ANSWERS_TO_COUNT) emitFinished(ctx, userId, out.courseId);
     return toView(loadOwnSession(db, userId, "speed", sessionId), now);
   }
 

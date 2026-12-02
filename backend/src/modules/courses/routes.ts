@@ -54,6 +54,11 @@ export function createCoursesRouter(ctx: AppContext): Router {
     const courseId = parse(idParam, req.params.courseId);
     if (!courseExists(ctx.db, courseId)) throw notFound(COURSE_NOT_FOUND);
     unenroll(ctx.db, userId, courseId);
+    try {
+      ctx.bus.emit("enrollment:ended", { userId, courseId });
+    } catch (err) {
+      console.error("[courses] enrollment:ended listener failed", err);
+    }
     res.status(204).end();
   });
 

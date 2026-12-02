@@ -292,6 +292,25 @@ test("calls: state is broadcast to the room and reflected in later joins", async
   assert.equal((await aSeesLeft).socketId, b.socket.id);
 });
 
+test("calls: unenrolling via the API removes the seat at once; no more signals", async (t) => {
+  const { env, s, users } = await setup(3);
+  t.after(s.close);
+  const [a, b, c] = users as [(typeof users)[0], (typeof users)[0], (typeof users)[0]];
+  await emitAck(a.socket, "call:join", { courseId: 1 });
+  await emitAck(b.socket, "call:join", { courseId: 1 });
+  const ended = waitFor<{ reason: string }>(a.socket, "call:ended");
+  const bSeesLeft = waitFor<{ socketId: string }>(b.socket, "call:participant-left");
+  await request(env.app).delete("/api/courses/1/enroll").set(auth(a.token)).expect(204);
+  assert.deepEqual(await ended, { reason: "unenrolled" });
+  assert.equal((await bSeesLeft).socketId, a.socket.id);
+  // a can no longer reach b, and newcomers / REST no longer list a.
+  const sig = await emitAck(a.socket, "call:signal", { to: b.socket.id, data: { candidate: "candidate:1 1 udp 1 0.0.0.0 9 typ host" } });
+  assert.equal(sig.ok, false);
+  const joinC = await emitAck(c.socket, "call:join", { courseId: 1 });
+  assert.deepEqual((joinC.participants as Participant[]).map((p) => p.socketId), [b.socket.id]);
+  assert.equal((await request(env.app).get("/api/courses/1/live").set(auth(c.token))).body.count, 2);
+});
+
 test("calls: disconnect removes the participant and notifies the room", async (t) => {
   const { env, s, users } = await setup(2);
   t.after(s.close);

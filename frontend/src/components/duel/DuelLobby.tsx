@@ -68,7 +68,7 @@ function Opponents({
       {list && list.length > 0 && (
         <ul className="duel-opps">
           {list.map((o) => {
-            const status = o.busy ? "Duelda" : !o.ready ? "Videoni ko'rmagan" : o.online ? "Duel sahifasida" : "Oflayn bo'lishi mumkin";
+            const status = o.busy ? "Duelda" : !o.ready ? "Battle'dan o'tmagan" : o.online ? "Duel sahifasida" : "Oflayn bo'lishi mumkin";
             return (
               <li key={o.id} className="duel-opp">
                 <span className="duel-opp__avatar">
@@ -193,7 +193,7 @@ export function DuelLobby({
           </EmptyState>
         )}
         {topics && topics.length > 0 && ready.length === 0 && (
-          <Alert tone="info">Duel ochilishi uchun avval biror mavzu videosini oxirigacha ko'ring.</Alert>
+          <Alert tone="info">Duel ochilishi uchun avval biror mavzuning Battle'idan o'ting (videoni ko'ring va botni yenging).</Alert>
         )}
         {ready.length > 0 && (
           <fieldset className="duel-topics">
@@ -233,7 +233,7 @@ export function DuelLobby({
               {locked.map((t) => (
                 <li key={t.id}>
                   <Link to={`/courses/${t.courseId}/topics/${t.id}`}>{t.title}</Link>
-                  <span className="subtle"> — avval videoni ko'ring</span>
+                  <span className="subtle"> — avval Battle'dan o'ting</span>
                 </li>
               ))}
             </ul>

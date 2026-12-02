@@ -14,22 +14,22 @@ Branch: `overnight/loop` (faqat lokal commit, push yo'q).
 - [ ] A1. Baseline: yuk testi (autocannon) asosiy endpointlarda, SQLite indekslar/so'rovlar profili, N+1 va og'ir so'rovlarni tuzatish; natijalar `docs/perf.md`.
 - [x] A2. Ma'lumotlar qatlami: versiyali migratsiyalar (schema_migrations), repository qatlami, prepared statement keshlash.
 - [ ] A3. Gorizontal masshtab: rate-limit va in-memory holatlar (quiz pending, socket presence, limiterlar) uchun almashtiriladigan store interfeysi; ixtiyoriy Redis (`REDIS_URL`) + Socket.IO adapter; stateless ishlash hujjati.
-- [ ] A4. Security hardening: token_version (barcha sessiyalardan chiqish/revoke), audit log, CSP va xavfsizlik headerlari (frontend serve uchun ham), `npm audit`, secretlar, mustaqil security review + PoC.
-- [ ] A5. Observability: strukturali log (request id), readiness/liveness, asosiy metrikalar, graceful shutdown.
-- [ ] A6. Production: backend frontend `dist`ni serve qiladi; Dockerfile + docker-compose; CI workflow fayli (GitHub Actions, faqat fayl).
+- [x] A4. Security hardening: token_version (barcha sessiyalardan chiqish/revoke), audit log, CSP va xavfsizlik headerlari (frontend serve uchun ham), `npm audit`, secretlar, mustaqil security review + PoC.
+- [x] A5. Observability: strukturali log (request id), readiness/liveness, asosiy metrikalar, graceful shutdown.
+- [x] A6. Production: backend frontend `dist`ni serve qiladi; Dockerfile + docker-compose; CI workflow fayli (GitHub Actions, faqat fayl).
 
 ## 2-bosqich — Dizayn (tushunarli bo'lishi uchun)
 - [ ] B1. Vizual QA: Playwright skrinshotlar (360px / 1280px, light/dark) barcha sahifalar; muammolar ro'yxati va tuzatish.
-- [ ] B2. Onboarding va tushunarlilik: birinchi kirishdagi yo'riqnoma, bo'sh holatlar, matnlar (o'zbekcha), ikonka/ierarxiya.
-- [ ] B3. Accessibility: klaviatura, fokus, kontrast, screen reader; design system hujjatini yangilash.
+- [x] B2. Onboarding va tushunarlilik: birinchi kirishdagi yo'riqnoma, bo'sh holatlar, matnlar (o'zbekcha), ikonka/ierarxiya.
+- [x] B3. Accessibility: klaviatura, fokus, kontrast, screen reader; design system hujjatini yangilash.
 
 ## 3-bosqich — Yangi funksiyalar (har biri test + ship-ready)
 - [x] C1. Google bilan kirish (Google Identity Services ID token, server tekshiruvi, `GOOGLE_CLIENT_ID` env) + email/parol bilan akkaunt bog'lash.
-- [ ] C2. Profil sahifasi: ism, parolni o'zgartirish, barcha qurilmalardan chiqish, statistika.
-- [ ] C3. Parolni tiklash (token, muddat, bir martalik; SMTP sozlanmagan bo'lsa dev logga link).
+- [x] C2. Profil sahifasi: ism, parolni o'zgartirish, barcha qurilmalardan chiqish, statistika.
+- [x] C3. Parolni tiklash (token, muddat, bir martalik; SMTP sozlanmagan bo'lsa dev logga link).
 - [x] C4. Yutuqlar (achievements/badges) + bildirishnomalar.
 - [x] C5. Kurs sertifikati (100% tugatganda).
-- [ ] C6. Admin panel: kurs/dars boshqaruvi, YouTube playlistdan import (rol: admin).
+- [x] C6. Admin panel: kurs/dars boshqaruvi, YouTube playlistdan import (rol: admin).
 - [ ] C7. Ship-readiness: Playwright E2E (asosiy oqimlar), yuk testi, yakuniy security review, hujjatlar, `docs/RELEASE.md`.
 
 ## Jurnal
@@ -42,3 +42,4 @@ Branch: `overnight/loop` (faqat lokal commit, push yo'q).
 - 09:3x — C1 Google bilan kirish (ID token tekshiruvi, akkaunt bog'lash, tugma). 107/107 test, frontend build OK. Commit df12f6c.
 - Sayt ishga tushirildi: backend :4000, frontend :5173; smoke E2E o'tdi. Eski baza zaxirada: backend/data/app.backup-20261202.db.
 - 10:0x — "Bot bilan battle" → "Battle". Yangi funksiyalar: Profil (ism, parol, barcha qurilmalardan chiqish, token_version), Yutuqlar + bildirishnomalar (14 yutuq, qo'ng'iroqcha, socket push), Kurs sertifikati (ommaviy tekshirish /verify/:code). Parol almashganda ochiq socketlar ham uziladi. Dizayn tanqidi asosida: "Davom ettirish" bloki, top-bar halqa, mobil 2x2 statistika, 360px top-bar, 16:9 HD muqovalar (migratsiya v6), o'zbekcha sanalar. Backend 145/145, frontend build OK.
+- 11:xx — 8 ta parallel agent: parolni tiklash, admin panel, production (Docker/CI/log/health/CSP), onboarding+a11y, jonli video xona (WebRTC), Duel (PvP), mini o'yinlar (Xotira, Tezkor savollar), vazifalar/do'kon/liga. Hamyon balansi header'da. Backend 253/253, frontend build OK. Commit e656f24. Mustaqil xavfsizlik review ishga tushirildi.

@@ -109,9 +109,30 @@ function payloadBytes(data: unknown): number {
 export const callsSocket: SocketExtension = {
   name: "calls",
 
-  attach(_io, ctx) {
+  attach(io, ctx) {
+    const reg = callRegistry(ctx);
+    // Unenrolling ends the learner's seat in that course's live room right away (every tab).
+    const onEnrollmentEnded = ({ userId, courseId }: { userId: number; courseId: number }) => {
+      try {
+        const members = reg.rooms.get(courseId);
+        if (!members) return;
+        for (const p of [...members.values()]) {
+          if (p.userId !== userId) continue;
+          removeFromRoom(reg, p.socketId);
+          const s = io.sockets.sockets.get(p.socketId);
+          if (s) {
+            void s.leave(callRoom(courseId));
+            s.emit("call:ended", { reason: "unenrolled" });
+          }
+          io.to(callRoom(courseId)).emit("call:participant-left", { socketId: p.socketId, userId });
+        }
+      } catch (err) {
+        console.error("[socket:calls] enrollment cleanup failed", err);
+      }
+    };
+    ctx.bus.on("enrollment:ended", onEnrollmentEnded);
     return () => {
-      const reg = callRegistry(ctx);
+      ctx.bus.off("enrollment:ended", onEnrollmentEnded);
       reg.rooms.clear();
       reg.roomOf.clear();
     };
@@ -257,6 +278,12 @@ export const callsSocket: SocketExtension = {
       limit("signal");
       const courseId = reg.roomOf.get(socket.id);
       if (courseId === undefined) throw forbidden("Avval jonli xonaga qo'shiling");
+      // Defense in depth (unenrolling also removes the seat via the bus).
+      if (!isEnrolled(ctx.db, user.id, courseId)) {
+        leave();
+        socket.emit("call:ended", { reason: "unenrolled" });
+        throw forbidden("Jonli xona faqat kursga yozilganlar uchun");
+      }
       if (to === socket.id || reg.roomOf.get(to) !== courseId) throw notFound("Ishtirokchi xonada emas");
       const target = io.sockets.sockets.get(to);
       if (!target) {

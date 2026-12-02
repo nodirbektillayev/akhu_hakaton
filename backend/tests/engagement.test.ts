@@ -756,3 +756,14 @@ test("league: week end awards the podium once, lazily, after the grace window", 
     3,
   );
 });
+
+test("league: a week nobody looked at is still finalized later (catch-up)", async () => {
+  const env = env0(at("2026-03-10T06:00:00Z")); // Tuesday of week 2026-03-09
+  const u = await registerUser(env);
+  give(env, u.id, 50);
+  // Two weeks later, the first league view finalizes the skipped week too.
+  env.clock.now = at("2026-03-24T06:00:00Z");
+  const res = await request(env.app).get("/api/leagues/current").set(auth(u.token)).expect(200);
+  assert.deepEqual(res.body.badges, [{ week: "2026-03-09", position: 1, coins: 50 }]);
+  assert.ok(env.ctx.db.prepare("SELECT 1 FROM league_weeks WHERE week = '2026-03-09'").get());
+});

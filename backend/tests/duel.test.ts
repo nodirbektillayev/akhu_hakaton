@@ -120,6 +120,10 @@ async function learner(s: Setup, topicId = s.topicId, present = true) {
   };
   advance(s.env, Math.ceil(duration_sec * 0.6));
   await request(s.env.app).post(`/api/topics/${topicId}/watched`).set(auth(user.token)).expect(200);
+  // Duels only open on topics whose battle is passed (they reveal answers each round).
+  s.env.ctx.db
+    .prepare("INSERT INTO topic_progress (user_id, topic_id, best_score, completed_at) VALUES (?, ?, 100, ?)")
+    .run(user.id, topicId, s.env.clock.now.toISOString());
   if (present) s.engine.join(user.id, `sock-${user.id}`);
   return user;
 }
@@ -297,7 +301,7 @@ test("queue: same user never matches self; topics are separate; bot offer after 
   assert.equal(s.engine.topicCounts(s.topicId).waiting, 0);
 });
 
-test("queue: unenrolled and not-watched learners are rejected; REST counts require enrollment", async () => {
+test("queue: unenrolled and not-passed learners are rejected; REST counts require enrollment", async () => {
   const s = setup();
   const outsider = await registerUser(s.env);
   s.engine.join(outsider.id, "x");
@@ -308,7 +312,7 @@ test("queue: unenrolled and not-watched learners are rejected; REST counts requi
   await request(s.env.app).get(`/api/topics/${s.topicId}/duels/opponents`).set(auth(outsider.token)).expect(403);
 
   await request(s.env.app).post(`/api/courses/${s.courseId}/enroll`).set(auth(outsider.token)).expect(201);
-  await expectReject(s.engine.queue(outsider.id, s.topicId), "VIDEO_NOT_WATCHED");
+  await expectReject(s.engine.queue(outsider.id, s.topicId), "TOPIC_NOT_PASSED");
   assert.equal(s.engine.topicCounts(s.topicId).waiting, 0);
 
   // Lobby topics: only enrolled courses, `ready` mirrors the watched gate.

@@ -25,6 +25,8 @@ export const BATTLE_QUESTION_COUNT = 5;
 export const BATTLE_COOLDOWN_SECONDS = 60;
 /** Share of the video's duration that must elapse after first opening the topic. */
 export const VIDEO_WATCH_RATIO = 0.6;
+/** Assumed length when a topic has no duration (0): 5 minutes, i.e. 3 minutes of watching. */
+export const UNKNOWN_VIDEO_DURATION_SEC = 300;
 
 export type BattleStatus = "active" | "finished" | "abandoned";
 
@@ -156,7 +158,9 @@ export function createBattleService(ctx: AppContext, opts: { rng?: Rng } = {}) {
     const topic = requireEnrolledTopic(userId, topicId);
     const view = topicView(userId, topicId);
     if (view?.video_watched_at) return { videoWatched: true };
-    const requiredMs = VIDEO_WATCH_RATIO * topic.duration_sec * 1000;
+    // Unknown length (e.g. an admin-added topic without a duration) must not mean "no watching".
+    const durationSec = topic.duration_sec > 0 ? topic.duration_sec : UNKNOWN_VIDEO_DURATION_SEC;
+    const requiredMs = VIDEO_WATCH_RATIO * durationSec * 1000;
     const now = ctx.now();
     // Never opened via the topic-detail GET: the whole required time is still ahead.
     const elapsedMs = view ? now.getTime() - Date.parse(view.first_opened_at) : 0;

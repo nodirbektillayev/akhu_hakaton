@@ -51,10 +51,11 @@ function emitAck<T extends object>(socket: ChatSocket, event: string, payload: o
 
 const errorText = (code: string, fallback: string): string => {
   switch (code) {
+    case "TOPIC_NOT_PASSED":
     case "VIDEO_NOT_WATCHED":
-      return "Duel uchun avval mavzu videosini oxirigacha ko'ring.";
+      return "Duel uchun avval shu mavzu Battle'idan o'ting.";
     case "OPPONENT_NOT_READY":
-      return "Bu kursdosh mavzu videosini hali ko'rmagan.";
+      return "Bu kursdosh mavzu Battle'idan hali o'tmagan.";
     case "OPPONENT_BUSY":
       return "Kursdoshingiz hozir boshqa duelda.";
     case "ALREADY_IN_DUEL":

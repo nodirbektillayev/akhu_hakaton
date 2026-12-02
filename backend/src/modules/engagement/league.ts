@@ -102,13 +102,34 @@ export function finalizeWeek(ctx: AppContext, week: string): boolean {
   });
 }
 
-/** Finalize the previous week if it is due (lazy week-end processing). */
+/** How far back unfinalized weeks are caught up (a quiet stretch with no league views). */
+export const LEAGUE_CATCH_UP_WEEKS = 12;
+
+/**
+ * Finalize every past week that is due (lazy week-end processing). Not only the previous
+ * week: if nobody opened the league for a whole week, older weeks with coin activity are
+ * caught up too (up to LEAGUE_CATCH_UP_WEEKS back), oldest first. Each is idempotent.
+ */
 export function finalizeDueWeeks(ctx: AppContext): void {
   const now = ctx.now();
   const current = weekStart(dayKey(now));
   const graceMs = ctx.config.gamification.heartbeatMaxGapSeconds * 1000;
-  if (now.getTime() - dayStartMs(current) < graceMs) return;
-  finalizeWeek(ctx, addDays(current, -7));
+  const previousDue = now.getTime() - dayStartMs(current) >= graceMs;
+  const oldest = addDays(current, -7 * LEAGUE_CATCH_UP_WEEKS);
+  const days = ctx.db
+    .prepare(
+      `SELECT DISTINCT day FROM coin_transactions
+        WHERE amount > 0 AND day >= ? AND day < ? ORDER BY day`,
+    )
+    .all(oldest, current) as Array<{ day: string }>;
+  const weeks = [...new Set(days.map((d) => weekStart(d.day)))];
+  const done = ctx.db.prepare("SELECT 1 FROM league_weeks WHERE week = ?");
+  const previous = addDays(current, -7);
+  for (const week of weeks) {
+    if (week === previous && !previousDue) continue;
+    if (done.get(week)) continue;
+    finalizeWeek(ctx, week);
+  }
 }
 
 export interface LeagueEntry {

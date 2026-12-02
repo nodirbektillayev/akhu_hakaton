@@ -116,7 +116,7 @@ export function SpeedRound({ summary, onChanged }: { summary: GamesSummary; onCh
             </Link>
           }
         >
-          Savollar siz ko'rgan dars videolaridan olinadi.
+          Savollar siz Battle'idan o'tgan mavzulardan olinadi.
         </EmptyState>
       ) : (
         <Card className="gm-intro">
@@ -137,7 +137,7 @@ export function SpeedRound({ summary, onChanged }: { summary: GamesSummary; onCh
           <CoursePicker courses={summary.courses} value={course?.id ?? null} onChange={select} disabled={busy} />
           {course && !ready && (
             <Alert tone="info">
-              Avval kamida bitta mavzu videosini ko'ring — savollar ko'rilgan mavzulardan olinadi.{" "}
+              Avval kamida bitta mavzu Battle'idan o'ting — savollar o'tilgan mavzulardan olinadi.{" "}
               <Link to={`/courses/${course.id}`}>Kursga o'tish</Link>
             </Alert>
           )}

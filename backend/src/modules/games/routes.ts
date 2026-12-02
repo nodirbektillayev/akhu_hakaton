@@ -14,7 +14,7 @@ import {
   weeklyLeaderboard,
   type GameKind,
 } from "./common.ts";
-import { enrolledCourses, watchedTopics } from "./courses.ts";
+import { enrolledCourses, passedTopics, watchedTopics } from "./courses.ts";
 import { hasGlossary } from "./glossary.ts";
 import { MEMORY_MIN_PAIRS, createMemoryGame, openedGlossaryPairs } from "./memory.ts";
 import { SPEED_DURATION_MS, createSpeedGame } from "./speed.ts";
@@ -67,6 +67,7 @@ export function createGamesRouter(ctx: AppContext): Router {
     const courses = enrolledCourses(ctx, userId).map((c) => {
       const memoryPairs = openedGlossaryPairs(ctx, userId, c.id, c.slug).length;
       const watched = watchedTopics(ctx, userId, c.id).length;
+      const passed = passedTopics(ctx, userId, c.id).length;
       return {
         id: c.id,
         title: c.title,
@@ -74,7 +75,8 @@ export function createGamesRouter(ctx: AppContext): Router {
         memoryPairs,
         memoryAvailable: hasGlossary(c.slug),
         memoryReady: hasGlossary(c.slug) && memoryPairs >= MEMORY_MIN_PAIRS,
-        speedReady: watched > 0,
+        passedTopics: passed,
+        speedReady: passed > 0,
       };
     });
     res.json({

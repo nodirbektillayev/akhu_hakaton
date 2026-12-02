@@ -17,6 +17,8 @@ export interface GamesCourse {
   id: number;
   title: string;
   watchedTopics: number;
+  /** Topics whose battle is passed: the speed round only uses these. */
+  passedTopics: number;
   memoryPairs: number;
   memoryAvailable: boolean;
   memoryReady: boolean;
