@@ -1,40 +1,35 @@
 import { DatabaseSync } from "node:sqlite";
 import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
-import { SCHEMA_SQL } from "./schema.ts";
+import { runMigrations, type MigrateOptions } from "./migrate.ts";
+import { MIGRATIONS, type Migration } from "./migrations.ts";
+import type { Db } from "./tx.ts";
 
-export type Db = DatabaseSync;
+export { tx, type Db } from "./tx.ts";
+export { runMigrations, type MigrateOptions, type MigrateResult } from "./migrate.ts";
+export { MIGRATIONS, type Migration } from "./migrations.ts";
 
-export function openDb(path: string): Db {
-  if (path !== ":memory:") mkdirSync(dirname(path), { recursive: true });
-  const db = new DatabaseSync(path);
-  db.exec("PRAGMA foreign_keys = ON;");
-  if (path !== ":memory:") db.exec("PRAGMA journal_mode = WAL;");
-  db.exec("PRAGMA busy_timeout = 5000;");
-  db.exec(SCHEMA_SQL);
-  return db;
+export interface OpenDbOptions extends MigrateOptions {
+  /** Override the migration list (tests). */
+  migrations?: readonly Migration[];
 }
 
-/**
- * Run fn inside a transaction. node:sqlite has no helper, and DatabaseSync is
- * synchronous, so fn must be synchronous too (no awaits inside).
- */
-export function tx<T>(db: Db, fn: () => T): T {
-  db.exec("BEGIN IMMEDIATE");
+/** Open (creating if needed) the database, set connection pragmas and apply pending migrations. */
+export function openDb(path: string, opts: OpenDbOptions = {}): Db {
+  const inMemory = path === ":memory:";
+  if (!inMemory) mkdirSync(dirname(path), { recursive: true });
+  const db = new DatabaseSync(path);
   try {
-    const result = fn();
-    db.exec("COMMIT");
-    return result;
+    db.exec("PRAGMA foreign_keys = ON;");
+    if (!inMemory) db.exec("PRAGMA journal_mode = WAL;");
+    db.exec("PRAGMA busy_timeout = 5000;");
+    runMigrations(db, opts.migrations ?? MIGRATIONS, {
+      now: opts.now,
+      log: opts.log ?? (inMemory ? undefined : (msg) => console.log(msg)),
+    });
   } catch (err) {
-    // SQLite may already have rolled back (or fn ended the transaction itself);
-    // a failing ROLLBACK must never replace the error that caused it.
-    if (db.isTransaction) {
-      try {
-        db.exec("ROLLBACK");
-      } catch (rollbackErr) {
-        console.error("[db] ROLLBACK failed:", rollbackErr);
-      }
-    }
+    db.close();
     throw err;
   }
+  return db;
 }

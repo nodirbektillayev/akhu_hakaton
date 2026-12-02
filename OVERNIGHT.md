@@ -11,8 +11,8 @@ Branch: `overnight/loop` (faqat lokal commit, push yo'q).
 5. Push, deploy, tashqi xizmatlarga yozish — YO'Q. Ruxsat rad etilgan buyruqni aylanib o'tmaydi, jurnalga yozadi.
 
 ## 1-bosqich — Arxitektura: scalability + security
-- [ ] A1. Baseline: yuk testi (autocannon) asosiy endpointlarda, SQLite indekslar/so'rovlar profili, N+1 va og'ir so'rovlarni tuzatish; natijalar `docs/perf.md`.
-- [ ] A2. Ma'lumotlar qatlami: versiyali migratsiyalar (schema_migrations), repository qatlami, prepared statement keshlash.
+- [~] A1. Baseline: yuk testi (autocannon) asosiy endpointlarda, SQLite indekslar/so'rovlar profili, N+1 va og'ir so'rovlarni tuzatish; natijalar `docs/perf.md`.
+- [~] A2. Ma'lumotlar qatlami: versiyali migratsiyalar (schema_migrations), repository qatlami, prepared statement keshlash.
 - [ ] A3. Gorizontal masshtab: rate-limit va in-memory holatlar (quiz pending, socket presence, limiterlar) uchun almashtiriladigan store interfeysi; ixtiyoriy Redis (`REDIS_URL`) + Socket.IO adapter; stateless ishlash hujjati.
 - [ ] A4. Security hardening: token_version (barcha sessiyalardan chiqish/revoke), audit log, CSP va xavfsizlik headerlari (frontend serve uchun ham), `npm audit`, secretlar, mustaqil security review + PoC.
 - [ ] A5. Observability: strukturali log (request id), readiness/liveness, asosiy metrikalar, graceful shutdown.
@@ -34,3 +34,6 @@ Branch: `overnight/loop` (faqat lokal commit, push yo'q).
 
 ## Jurnal
 - 23:26 — Loop rejalashtirildi. Oldingi review→fix→validate workflow (wf_48714c35-253) tugashi kutilmoqda; birinchi commit shundan keyin.
+- 23:5x — Review→fix→validate workflow tugadi: 29 topilma, 27 tasdiqlandi va tuzatildi (eski quiz endpointlari orqali coin olish, taymer video paytida to'xtashi, auth logout, mobil chat, kontrast). Backend 92/92, frontend build OK, jonli E2E OK. Commit b91b6fa.
+- Iteratsiya 1 boshlandi: A1 + A2 (yuk testi + migratsiyalar/ma'lumotlar qatlami).
+  - Iteratsiya workflow skripti (qayta ishlatiladi): C:\Users\user\.claude\projects\d--hakaton\c03889d6-b9e7-4312-bd2e-783f5a2efa3e\workflows\scripts\bilim-iteration-wf_b568b4ac-e8c.js — args: {root, scratch, portBase (har iteratsiyada +100), item, reviewFocus, e2eExtra, steps:[[{key, owns, prompt}]]}. Iteratsiya 1 run: wf_b568b4ac-e8c (portBase 4800).

@@ -1,6 +1,32 @@
+import type { Db } from "./tx.ts";
+
+/**
+ * Versioned schema migrations, applied in order by runMigrations() at openDb().
+ *
+ * Rules:
+ * - Never edit or reorder a migration that has shipped; add a new one with the next version.
+ * - Versions are positive integers, strictly increasing. `name` is a short snake_case label.
+ * - Each migration runs inside its own transaction together with its schema_migrations row,
+ *   so it either applies completely or not at all. `up` must therefore be synchronous and
+ *   must not BEGIN/COMMIT itself or change PRAGMA foreign_keys (a no-op inside a transaction).
+ * - Prefer additive changes (new tables, columns with defaults, indexes). A table rebuild
+ *   needs foreign keys handled explicitly; add support to the runner before writing one.
+ */
+export interface Migration {
+  version: number;
+  name: string;
+  /** SQL script (may contain several statements) or a synchronous function. */
+  up: string | ((db: Db) => void);
+}
+
 // All timestamps are ISO-8601 UTC strings produced by the app (ctx.now()).
 // "day" columns are YYYY-MM-DD in Asia/Tashkent (see lib/time.ts).
-export const SCHEMA_SQL = `
+//
+// 001 is the schema as it was before versioned migrations existed. It keeps its
+// IF NOT EXISTS clauses on purpose: on a legacy database (created by the old ad-hoc
+// schema, possibly by a build without topic_views/battles/battle_wins) it only creates
+// what is missing and never touches existing tables or data.
+const INITIAL_SCHEMA_SQL = `
 CREATE TABLE IF NOT EXISTS users (
   id                INTEGER PRIMARY KEY,
   username          TEXT NOT NULL UNIQUE COLLATE NOCASE,
@@ -152,3 +178,7 @@ CREATE TABLE IF NOT EXISTS battle_wins (
   PRIMARY KEY (user_id, topic_id, difficulty)
 );
 `;
+
+export const MIGRATIONS: readonly Migration[] = [
+  { version: 1, name: "initial_schema", up: INITIAL_SCHEMA_SQL },
+];
