@@ -348,7 +348,7 @@ function WeeklyCard({ weekly, goalSeconds }: { weekly: WeeklyStats; goalSeconds:
       <StreakStrip days={weekly.days} goalSeconds={goalSeconds} />
       {!hasAny ? (
         <EmptyState icon={<TrendingUp size={24} />} title="Bu hafta hali faollik yo'q">
-          Dars ko'ring yoki bot bilan battle qiling — statistika shu yerda paydo bo'ladi.
+          Dars ko'ring yoki Battle o'ynang — statistika shu yerda paydo bo'ladi.
         </EmptyState>
       ) : (
         <div className="dash-charts">

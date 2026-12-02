@@ -566,9 +566,9 @@ function ResultView({
           onClick={onRetry}
         >
           {retryLeft > 0 ? (
-            <span className="tabular">Qayta bellashuv · {mmss(retryLeft)}</span>
+            <span className="tabular">Qayta battle · {mmss(retryLeft)}</span>
           ) : (
-            "Qayta bellashuv"
+            "Qayta battle"
           )}
         </Button>
         {nextTopicHref && (
@@ -629,9 +629,9 @@ export function Battle({
       if (e instanceof ApiError && e.code === "BATTLE_COOLDOWN") {
         const s = detailNumber(e, "retryAfterSeconds") ?? 30;
         setCooldownUntil(Date.now() + s * 1000);
-        setMessage({ tone: "warning", text: "Biroz dam oling — keyingi bellashuv tez orada ochiladi." });
+        setMessage({ tone: "warning", text: "Biroz dam oling — keyingi battle tez orada ochiladi." });
       } else if (e instanceof ApiError && e.code === "VIDEO_NOT_WATCHED") {
-        setMessage({ tone: "warning", text: "Avval videoni oxirigacha ko'ring — keyin bot bilan bellashasiz." });
+        setMessage({ tone: "warning", text: "Avval videoni oxirigacha ko'ring — keyin Battle ochiladi." });
       } else {
         setMessage({ tone: "danger", text: errorMessage(e) });
       }
@@ -678,9 +678,9 @@ export function Battle({
         </span>
         <div>
           <h3 id={headingId} className="battle-title">
-            Bot bilan bellashuv
+            Battle
           </h3>
-          <p className="muted">Videoni oxirigacha ko'ring — keyin bot bilan bellashasiz.</p>
+          <p className="muted">Videoni oxirigacha ko'ring — keyin Battle ochiladi.</p>
         </div>
       </section>
     );
@@ -694,7 +694,7 @@ export function Battle({
         </span>
         <div className="battle-head__text">
           <h3 id={headingId} className="battle-title">
-            Bot bilan bellashuv
+            Battle
           </h3>
           <p className="subtle">5 ta savol · har biriga 20 soniya · tez va to'g'ri javob ko'proq ball beradi</p>
         </div>

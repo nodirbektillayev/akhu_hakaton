@@ -1,8 +1,9 @@
 import { NavLink, Outlet } from "react-router-dom";
-import { BookOpen, Home, LogOut, Moon, Sun, Trophy } from "lucide-react";
+import { Award, BookOpen, Home, LogOut, Moon, Sun, Trophy, UserRound } from "lucide-react";
 import { useState } from "react";
 import { Avatar, Button, CoinPill, ProgressRing, RankBadge, StreakPill } from "../components/ui";
 import { useAuth, useUser } from "../state/auth";
+import { NotificationsBell } from "../components/NotificationsBell";
 import { formatClock, useActivity } from "../state/activity";
 import { applyTheme, isDarkNow } from "../state/theme";
 import "./shell.css";
@@ -11,6 +12,8 @@ const NAV = [
   { to: "/", label: "Bosh sahifa", icon: Home, end: true },
   { to: "/courses", label: "Kurslar", icon: BookOpen, end: false },
   { to: "/leaderboard", label: "Reyting", icon: Trophy, end: false },
+  { to: "/achievements", label: "Yutuqlar", icon: Award, end: false },
+  { to: "/profile", label: "Profil", icon: UserRound, end: false },
 ];
 
 function DailyTimer() {
@@ -85,6 +88,7 @@ export function AppShell() {
           </div>
           <DailyTimer />
           <div className="shell-topbar__right">
+            <NotificationsBell />
             <StreakPill days={activity.streak.current} />
             <CoinPill value={user.coins} />
             <Button

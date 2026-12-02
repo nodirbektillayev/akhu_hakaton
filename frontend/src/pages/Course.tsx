@@ -115,7 +115,7 @@ function CourseOverview({ course, onEnrolled }: { course: CourseDetail; onEnroll
               <span className="course-steps__icon" aria-hidden>
                 <Swords size={18} />
               </span>
-              Bot bilan bellashing
+              Battle
             </li>
             <li>
               <span className="course-steps__icon course-steps__icon--coin" aria-hidden>
@@ -287,7 +287,7 @@ function TopicView({
       try {
         await battleApi.markWatched(topicId);
         setLocalWatched(true);
-        toast({ tone: "success", title: "Video ko'rildi!", body: "Endi bot bilan bellashishingiz mumkin." });
+        toast({ tone: "success", title: "Video ko'rildi!", body: "Endi Battle ochildi." });
       } catch (e) {
         if (e instanceof ApiError && e.code === "VIDEO_TOO_EARLY") {
           const left = detailNumber(e, "secondsRemaining");
@@ -295,8 +295,8 @@ function TopicView({
             tone: "warning",
             text:
               left !== null
-                ? `Video hali to'liq ko'rilmagan — yana taxminan ${mmss(left)} ko'ring, keyin bellashuv ochiladi.`
-                : "Video hali to'liq ko'rilmagan. Oxirigacha ko'ring, keyin bellashuv ochiladi.",
+                ? `Video hali to'liq ko'rilmagan — yana taxminan ${mmss(left)} ko'ring, keyin Battle ochiladi.`
+                : "Video hali to'liq ko'rilmagan. Oxirigacha ko'ring, keyin Battle ochiladi.",
           });
         } else if (!auto || !(e instanceof ApiError && e.status === 0)) {
           setMarkMsg({ tone: "danger", text: errorMessage(e) });

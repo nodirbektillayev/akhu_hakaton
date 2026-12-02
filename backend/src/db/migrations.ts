@@ -1,4 +1,7 @@
 import type { Db } from "./tx.ts";
+import { MIGRATION_003_SQL } from "./migrations/003_profile.ts";
+import { MIGRATION_004_SQL } from "./migrations/004_achievements.ts";
+import { MIGRATION_005_SQL } from "./migrations/005_certificates.ts";
 
 /**
  * Versioned schema migrations, applied in order by runMigrations() at openDb().
@@ -191,4 +194,7 @@ export const MIGRATIONS: readonly Migration[] = [
       CREATE UNIQUE INDEX IF NOT EXISTS idx_users_google_sub ON users(google_sub) WHERE google_sub IS NOT NULL;
     `,
   },
+  { version: 3, name: "profile", up: MIGRATION_003_SQL },
+  { version: 4, name: "achievements", up: MIGRATION_004_SQL },
+  { version: 5, name: "certificates", up: MIGRATION_005_SQL },
 ];

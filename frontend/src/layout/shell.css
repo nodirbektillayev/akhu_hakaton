@@ -105,7 +105,7 @@
     z-index: var(--z-nav);
     height: var(--bottom-nav-height);
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(5, 1fr);
     background: var(--color-surface);
     border-top: 1px solid var(--color-border);
     padding-bottom: env(safe-area-inset-bottom);

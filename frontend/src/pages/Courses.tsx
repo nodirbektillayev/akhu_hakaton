@@ -227,7 +227,7 @@ export default function CoursesPage() {
     <div className="courses-page">
       <header className="courses-page__head">
         <h1>Kurslar</h1>
-        <p className="muted">Video darslarni ko'ring, bot bilan bellashing va coin yig'ing.</p>
+        <p className="muted">Video darslarni ko'ring, Battle'da g'olib bo'ling va coin yig'ing.</p>
       </header>
 
       {error && !data ? (

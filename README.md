@@ -16,7 +16,7 @@ hakaton/
 |---|---|
 | Bosh sahifa | Reyting (top-5), kunlik streak, coinlar, rank (Bronza → Olmos) va keyingisigacha progress, bugungi taymer, yozilgan kurslar % bilan, o'ngda haftalik o'sish statistikasi |
 | Kurslar | Tepada yozilgan kurslar, pastda barcha kurslar, yozilish |
-| Kurs ichida | Chapda video darslar ro'yxati; dars bosilsa YouTube video va tagida tavsif; video ko'rilgach **bot bilan battle** (Rookie / Pro / Master Bot) |
+| Kurs ichida | Chapda video darslar ro'yxati; dars bosilsa YouTube video va tagida tavsif; video ko'rilgach **Battle** (Rookie / Pro / Master) |
 | Community | Har bir kurs ichida Telegramga o'xshash chat: kanallar, real-time xabarlar, reply, tahrirlash, o'chirish, "yozmoqda…" |
 | Streak va coin | Platformada faol bo'lgan vaqtni server hisoblaydi; kunlik maqsad (15 daqiqa) bajarilsa coin + streak beriladi |
 | Reyting | Coin bo'yicha leaderboard, podium, ranglar jadvali |

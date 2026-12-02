@@ -9,6 +9,9 @@ import { createCoursesRouter } from "./modules/courses/routes.ts";
 import { createGamificationRouter } from "./modules/gamification/routes.ts";
 import { createCommunityRouter } from "./modules/community/routes.ts";
 import { createBattleRouter } from "./modules/battle/routes.ts";
+import { createProfileRouter } from "./modules/profile/routes.ts";
+import { createAchievementsRouter } from "./modules/achievements/routes.ts";
+import { createCertificatesRouter } from "./modules/certificates/routes.ts";
 
 export function createApp(ctx: AppContext) {
   const app = express();
@@ -40,6 +43,9 @@ export function createApp(ctx: AppContext) {
   app.use("/api", createGamificationRouter(ctx));
   app.use("/api", createCommunityRouter(ctx));
   app.use("/api", createBattleRouter(ctx));
+  app.use("/api", createProfileRouter(ctx));
+  app.use("/api", createAchievementsRouter(ctx));
+  app.use("/api", createCertificatesRouter(ctx));
 
   app.use(notFoundHandler);
   app.use(errorHandler);

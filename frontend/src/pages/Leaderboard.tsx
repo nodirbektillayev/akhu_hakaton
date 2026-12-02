@@ -114,7 +114,7 @@ function BoardView({ data, myId, myName }: { data: Leaderboard; myId: number; my
     return (
       <Card>
         <EmptyState icon={<Trophy size={24} />} title="Reyting hali bo'sh">
-          Dars ko'ring va bot bilan battle qiling — birinchi coinlar sizni shu yerga olib chiqadi.
+          Dars ko'ring va Battle o'ynang — birinchi coinlar sizni shu yerga olib chiqadi.
         </EmptyState>
       </Card>
     );

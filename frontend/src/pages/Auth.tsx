@@ -52,7 +52,7 @@ function safeFrom(state: unknown): string {
 
 const FEATURES = [
   { icon: BookOpen, title: "Kurslar", text: "Qisqa video darslar va tushunarli izohlar bilan bosqichma-bosqich o'rganing." },
-  { icon: Swords, title: "Bot bilan battle", text: "Har bir mavzudan so'ng bot bilan bellashib, bilimingizni sinang va coin yuting." },
+  { icon: Swords, title: "Battle", text: "Har bir mavzudan so'ng Battle'da bilimingizni sinang va coin yuting." },
   { icon: Users, title: "Community", text: "Kurs guruhlarida savol bering, fikr almashing va birga o'sing." },
 ];
 
